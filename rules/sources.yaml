@@ -1,0 +1,36 @@
+# Official source documents behind rules/params, with the sha256 of the copy
+# that was read when the parameters were verified. cmd/check-sources re-downloads
+# them; a changed hash means "re-read this document and re-verify these params".
+# Only stable files (PDFs) are listed: HTML pages change for cosmetic reasons.
+sources:
+  - id: ihru-rmr-2026
+    url: https://www.portaldahabitacao.pt/documents/20126/35882/RendasMaximas_2026.pdf/6c3a95b2-2358-65b5-f29e-6104fdefdda4
+    sha256: f2574d5ec6ebafd783ae8229a008fb409215fd88dad93da79957b0f0a26547d6
+    verified_on: 2026-12-01
+    params: [porta65.rmr]
+    regenerate: go run ./cmd/import-rmr -year 2026 -url "$URL"
+  - id: erse-tarifa-social-out2026
+    url: https://www.erse.pt/media/aevnfxsy/tarifa-social_eletricidade_gas_out2026_pt.pdf
+    sha256: c4b0ea277eb0fa776a59046bcc6bf33725e658a85f5e3a923848bce98a9cde7b
+    verified_on: 2026-12-01
+    params: [tarifa_social.electricity_discount, tarifa_social.gas_discount, tarifa_social.typical_electricity_monthly_discount, tarifa_social.typical_gas_monthly_discount, tarifa_social.income_limit, tarifa_social.max_kva]
+  - id: ss-guia-abono-familia
+    url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    sha256: 0f90eec81e09dd47e1f215e53c1fa98f62ca53e1e7c5b8207bf0827b67410545
+    verified_on: 2026-12-01
+    params: [abono.monthly_amounts, abono.escalao_ias_factors, abono.reference_ias, garantia_infancia.income_limit, rmmg]
+  - id: ss-guia-majoracoes-abono
+    url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    sha256: 5e2ac02f34f3660f0704f8d2fe2903999b16a83f761f0b33288bf739747f98d7
+    verified_on: 2026-12-01
+    params: [abono.young_siblings_bonus, abono.monoparental_increase, garantia_infancia.monthly_guaranteed]
+  - id: dr-dl-44-2024
+    url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
+    sha256: 5eeb52148dee0dde6ca7473d3303a52f8ae12bcf7ab96237ecb98c3a9d08b8e2
+    verified_on: 2026-12-01
+    params: [garantia_publica.max_price, garantia_publica.max_share, garantia_publica.min_age, garantia_publica.max_age]
+  - id: at-dl-212-2026
+    url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Decreto-Lei-212-2026.pdf
+    sha256: 6499ed0904f317fdd7bd8e22c1654d5f71a4512d8436df8d43dd9211109f30a2
+    verified_on: 2026-12-01
+    params: [irs.general_rates]

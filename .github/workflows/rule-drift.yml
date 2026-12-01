@@ -1,0 +1,51 @@
+name: rule-drift
+
+# Monthly: re-download the official documents behind the parameters and open a
+# PR if any changed. Uses only the preinstalled git and gh CLIs.
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: check sources
+        id: check
+        run: |
+          set +e
+          go run ./cmd/check-sources -update -report drift-report.md
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then exit 2; fi
+          echo "changed=$([ "$code" -eq 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: regenerate generated tables
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          if git diff --quiet -- rules/sources.yaml; then exit 0; fi
+          if git diff -- rules/sources.yaml | grep -q "ihru-rmr"; then
+            go run ./cmd/import-rmr -year "$(date +%Y)" -url "$(yq '.sources[] | select(.id=="ihru-rmr-2026") | .url' rules/sources.yaml)" || true
+          fi
+      - name: open drift PR
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="rule-drift/$(date +%Y-%m-%d)"
+          git config user.name "rule-drift bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add rules/
+          git commit -m "Rule drift alert: official sources changed"
+          git push origin "$branch"
+          gh pr create --title "Rule drift alert: official sources changed ($(date +%Y-%m))" --body-file drift-report.md --label rule-drift || \
+          gh pr create --title "Rule drift alert: official sources changed ($(date +%Y-%m))" --body-file drift-report.md
