@@ -387,7 +387,7 @@ func (Porta65Jovem) agesOK(h domain.Household, p domain.Params) (domain.Reason, 
 			over++
 		}
 	}
-	if over > 0 && !(h.IsCouple() && over == 1) {
+	if over > 0 && (!h.IsCouple() || over != 1) {
 		return domain.Reason{Code: "age_above_max", Text: fmt.Sprintf("O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
 	}
 	return domain.Reason{}, true

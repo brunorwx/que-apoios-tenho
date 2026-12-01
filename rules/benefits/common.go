@@ -47,14 +47,6 @@ func adultLabel(h domain.Household, id string) string {
 	return id
 }
 
-// widen turns a point estimate pair into a range: the low end is reduced by
-// the modelling margin, the high end kept.
-func widen(lo, hi decimal.Decimal, p domain.Params) domain.Range {
-	margin := p.Dec(keyEstimateMargin)
-	low := domain.MinDec(lo, hi).Mul(decimal.NewFromInt(1).Sub(margin))
-	return domain.Range{Min: domain.MaxDec(low, decimal.Zero), Max: domain.MaxDec(lo, hi)}
-}
-
 func zeroRange() domain.Range { return domain.Range{Min: decimal.Zero, Max: decimal.Zero} }
 
 const (
@@ -117,23 +109,4 @@ func lookupCol(p domain.Params, key, row string, col int) (decimal.Decimal, bool
 		return decimal.Zero, false
 	}
 	return vals[col], true
-}
-
-// columnRange returns the smallest and largest value of one column across all
-// rows of a lookup table.
-func columnRange(p domain.Params, key string, col int) (lo, hi decimal.Decimal) {
-	first := true
-	for _, vals := range p.LookupAll(key) {
-		if col >= len(vals) {
-			continue
-		}
-		if first || vals[col].LessThan(lo) {
-			lo = vals[col]
-		}
-		if first || vals[col].GreaterThan(hi) {
-			hi = vals[col]
-		}
-		first = false
-	}
-	return lo, hi
 }

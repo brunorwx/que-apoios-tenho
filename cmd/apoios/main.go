@@ -79,8 +79,7 @@ func runEval(args []string, set *params.Set, out io.Writer) error {
 		enc.SetIndent("", "  ")
 		return enc.Encode(resp)
 	}
-	printHuman(out, resp)
-	return nil
+	return printHuman(out, resp)
 }
 
 type group struct {
@@ -104,7 +103,8 @@ var groups = []group{
 	}},
 }
 
-func printHuman(w io.Writer, resp api.Response) {
+func printHuman(out io.Writer, resp api.Response) error {
+	w := &strings.Builder{} // writes to a Builder cannot fail
 	fmt.Fprintf(w, "Que apoios tenho? — %d\n", resp.Year)
 	fmt.Fprintf(w, "Total anual estimado: %s\n", formatRange(resp.TotalAnnual))
 	if !resp.TotalOneOff.IsZero() {
@@ -143,6 +143,8 @@ func printHuman(w io.Writer, resp api.Response) {
 		}
 	}
 	fmt.Fprintf(w, "\n%s\nÚltima verificação das regras: %s\n", resp.Disclaimer, resp.RulesLastVerified)
+	_, err := io.WriteString(out, w.String())
+	return err
 }
 
 func formatRange(r domain.Range) string {
@@ -181,7 +183,9 @@ func runParams(args []string, set *params.Set, out io.Writer) error {
 	}
 	for _, k := range p.Keys() {
 		m, _ := p.Meta(k)
-		fmt.Fprintf(out, "%-40s %-10s verified %s  %s\n", k, m.Verification, m.VerifiedOn, m.Source)
+		if _, err := fmt.Fprintf(out, "%-40s %-10s verified %s  %s\n", k, m.Verification, m.VerifiedOn, m.Source); err != nil {
+			return err
+		}
 	}
 	return nil
 }

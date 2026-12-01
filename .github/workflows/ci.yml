@@ -26,9 +26,10 @@ jobs:
           total=$(go tool cover -func=cover.out | awk '/^total:/ {sub("%","",$3); print $3}')
           echo "rules/ coverage: ${total}%"
           awk -v t="$total" 'BEGIN { exit (t >= 90) ? 0 : 1 }'
-      - uses: golangci/golangci-lint-action@v6
-        with:
-          version: latest
+      # Built from source with the runner's Go, so the linter always supports
+      # the module's Go version (prebuilt binaries lagged behind Go 1.26).
+      - name: golangci-lint
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
 
   wasm:
     runs-on: ubuntu-latest

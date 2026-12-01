@@ -33,7 +33,7 @@ func TestAPI(t *testing.T) {
 		}
 		buf := new(strings.Builder)
 		_, _ = readAll(buf, resp)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if resp.StatusCode != c.status || !strings.Contains(buf.String(), c.contains) {
 			t.Errorf("%s %s: %d %q", c.method, c.path, resp.StatusCode, buf.String())
 		}
