@@ -4,3 +4,5 @@ cover.out
 /dist/
 /apoios
 node_modules/
+web/static/engine.wasm
+web/static/wasm_exec.js

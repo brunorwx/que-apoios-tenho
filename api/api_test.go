@@ -79,3 +79,20 @@ func TestToDomain(t *testing.T) {
 		t.Error("housing")
 	}
 }
+
+func TestEvaluateJSON(t *testing.T) {
+	set := params.MustDefault()
+	out := EvaluateJSON([]byte(`{"adults":[{"age_on_31_dec":30,"income_cat_a":"20000"}],"housing":{"tenure":"renting","rent":{"monthly":"600","contract_date":"2020-01-01","typology":1}}}`), set)
+	if !strings.Contains(out, `"rule_id":"apoio_renda"`) {
+		t.Fatalf("unexpected: %s", out)
+	}
+	for _, bad := range []string{`{`, `{"nope":1}`, `{"adults":[]}`} {
+		if out := EvaluateJSON([]byte(bad), set); !strings.Contains(out, `"error"`) {
+			t.Errorf("%s: expected error, got %s", bad, out)
+		}
+	}
+	m := Meta(set)
+	if len(m.Municipalities) == 0 || len(m.Benefits) == 0 || m.RulesLastVerified == "" {
+		t.Errorf("meta incomplete: %+v", m)
+	}
+}
