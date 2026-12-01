@@ -12,8 +12,13 @@ import (
 // All returns every implemented rule, in display order.
 func All() []domain.Rule {
 	return []domain.Rule{
+		benefits.ApoioRenda{},
+		benefits.TarifaSocial{},
+		benefits.Abono{},
+		benefits.Porta65Jovem{},
 		benefits.IRSJovem{},
 		benefits.IMTJovem{},
+		benefits.GarantiaPublica{},
 	}
 }
 

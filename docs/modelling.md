@@ -43,3 +43,74 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 - At exactly 330 539 € the art. 17.º n.º 3 split uses the 198 347 € limit, while
   one euro above it uses the published 3,8361 % average. Because the official
   average rates are rounded, the IMT differs by about 0,12 €. This is expected.
+
+## Shared: income
+
+- `personIncome` = category A gross + category B × 0,75 + pensions. This is a
+  proxy for the IRS "rendimento global"; Porta 65 counts category B at 70 %
+  instead (its FAQ 14).
+- When a rule's income reference year is before the evaluation year and the
+  user did not give that year's income, the current income is a proxy. The
+  rule is then evaluated at income × (1 ± `model.estimate_margin`), and the
+  result is at most "likely".
+
+## Apoio extraordinário à renda
+
+- Income reference year = evaluation year − 2 (IHRU guide: support in 2026 uses
+  2024 income). The limit is the 6.º escalão of that income year (39 791 €).
+- Uses the user's current rent. The official calculation uses the rent the
+  landlord reported (Modelo 2) the year before.
+- The 2024-only 1,0494 rent coefficient (DL 103-B/2023) is not applied. The
+  IHRU guide updated in December 2025 doesn't apply it either.
+- IHRU rent supports (Porta 65) are deducted officially. We only flag this in
+  the reasons.
+
+## Abono de família + Garantia para a Infância
+
+- New requests in 2026: 2025 income, IAS 2025 (SS guide). Existing awards are
+  reassessed with 2024 income and IAS 2024; we model new requests.
+- Age bands use whole years (≤ 2 ↔ ≤ 36 months, ≤ 5 ↔ ≤ 72 months). A child
+  aged exactly 36 or 72 months is placed in the older band.
+- Children aged 16–23 count only if they are studying, so the result is
+  "likely".
+- Garantia para a Infância: the guaranteed amount of 127,33 €/month per child
+  is derived from the Majorações guide table. ⚠ VERIFY against the Guia
+  Prático Garantia para a Infância.
+- The 4.º escalão bonus for 2 children uses 39,28 € (Majorações guide, matching
+  its totals). The main guide prints 9,28 €.
+- Pré-natal and bonificação por deficiência are not modelled.
+
+## Tarifa social de energia
+
+- Uses the average discount (33,8 % electricity, 31,2 % gas) on the user's
+  bill before taxes. With no bill, it uses ERSE's typical-consumer example
+  ± margin. The IEC/ISPGN exemptions and the CAV reduction are not
+  quantified.
+- "Is or could be a beneficiary": our own abono estimate counts (escalões 1–4
+  for electricity, 1.º for gas), and the result is then "likely".
+- The income route uses current household income. The DGEG pages don't say
+  which year AT uses.
+
+## Porta 65 Jovem
+
+- Subsidy = rate × min(rent, RMR) × 12. The rate depends on a points score
+  (Portaria 277-A/2010, Quadro V), which is published only as an image. We
+  therefore show the first-year range from the 3.º to the 1.º escalão (30–50 %)
+  and do not add the majorações.
+- The income limits apply to the *rendimento mensal corrigido*. We use gross
+  monthly income, an upper bound. With dependants the result is "need more
+  info" rather than "not eligible".
+- Typology: without dependants, larger than T2 is accepted only if the rent
+  fits the T2 RMR (FAQ 4). With dependants, Quadro III is not checked.
+- Porta 65+ (any age, income drop > 20 % or single parent) is not modelled
+  yet. Its support formula (DL 308/2007 art. 16.º-E) still needs to be read.
+
+## Garantia pública
+
+- A guarantee, not money: the estimate is 0 €, and the reasons state 15 % of
+  the price.
+- The income limit (8.º escalão) is checked per borrower against
+  `personIncome`, a gross proxy and therefore conservative.
+- Contracts until 31/12/2026. An extension is planned in the OE 2027 proposal
+  but is not published. Update `garantia_publica.contract_deadline` when it
+  is.

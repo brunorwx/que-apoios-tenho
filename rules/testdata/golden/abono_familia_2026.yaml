@@ -1,0 +1,113 @@
+# Golden cases for abono de família + Garantia para a Infância, 2026.
+# Requests in 2026 use 2025 income and IAS 2025 = 522,50 €:
+# escalão limits 3 657,50 / 7 315 / 12 435,50 / 18 287,50.
+# prior_year_income makes the reference income exact.
+rule: abono_familia
+year: 2026
+cases:
+  - name: 2.º escalão, one child aged 1
+    # 10 000 / 2 = 5 000 → 2.º; 161,65 × 12 = 1 939,80
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      children: [{ age: 1 }]
+      prior_year_income: 10000
+    expect: { status: eligible, min: "1939.80", max: "1939.80", reasons: [escalao, income_reference_year] }
+
+  - name: 2.º escalão, child aged 4
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      children: [{ age: 4 }]
+      prior_year_income: 10000
+    expect: { status: eligible, min: "901.56", max: "901.56" }
+
+  - name: 1.º escalão, child aged 8 gets September twice
+    # 6 000 / 2 = 3 000 → 1.º; 75,13 × 12 + 75,13 = 976,69
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      children: [{ age: 8 }]
+      prior_year_income: 6000
+    expect: { status: eligible, min: "976.69", max: "976.69" }
+
+  - name: Garantia para a Infância tops up to 127,33 € per month
+    # 4 000 / 2 = 2 000 ≤ 2 495,37; 127,33 × 12 + 75,13 (September) = 1 603,09
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }]
+      children: [{ age: 8 }]
+      prior_year_income: 4000
+    expect: { status: eligible, min: "1603.09", max: "1603.09", reasons: [garantia_infancia] }
+
+  - name: two children under 36 months get the sibling bonus
+    # 15 000 / 3 = 5 000 → 2.º; (161,65 + 57,64) × 2 × 12 = 5 262,96
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }]
+      children: [{ age: 1 }, { age: 2 }]
+      prior_year_income: 15000
+    expect: { status: eligible, min: "5262.96", max: "5262.96" }
+
+  - name: three children under 36 months
+    # 20 000 / 4 = 5 000 → 2.º; (161,65 + 92,32) × 3 × 12 = 9 142,92
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }]
+      children: [{ age: 0 }, { age: 1 }, { age: 2 }]
+      prior_year_income: 20000
+    expect: { status: eligible, min: "9142.92", max: "9142.92" }
+
+  - name: single parent +50 %
+    # 7 000 / 2 = 3 500 → 1.º; 190,98 × 1,5 = 286,47 × 12 = 3 437,64
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      single_parent: true
+      children: [{ age: 1 }]
+      prior_year_income: 7000
+    expect: { status: eligible, min: "3437.64", max: "3437.64", reasons: [monoparental] }
+
+  - name: 5.º escalão with near miss
+    # 40 000 / 2 = 20 000 > 18 287,50; threshold 36 575, within 10 %
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }]
+      children: [{ age: 7 }]
+      prior_year_income: 40000
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_4th_escalao], near_miss: income_near_4th_escalao }
+
+  - name: 4.º escalão child over 72 months gets nothing
+    # 30 000 / 2 = 15 000 → 4.º; no amount over 72 months
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }]
+      children: [{ age: 7 }]
+      prior_year_income: 30000
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_amount_for_age] }
+
+  - name: no children
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 10000 }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_children] }
+
+  - name: current income as proxy is likely
+    # 12 000 ± 10 % → reference 5 400 / 6 600 → 2.º both; 75,13 × 12 = 901,56
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 12000 }]
+      children: [{ age: 4 }]
+    expect: { status: likely, min: "901.56", max: "901.56", reasons: [income_proxy] }
+
+  - name: 17-year-old only while studying
+    household:
+      adults: [{ age_on_31_dec: 45 }]
+      children: [{ age: 17 }]
+      prior_year_income: 10000
+    expect: { status: likely, min: "901.56", max: "901.56", reasons: [requires_studying] }
+
+  - name: reference income exactly on the 1.º escalão limit
+    # 7 315 / 2 = 3 657,50 → 1.º; 190,98 × 12 = 2 291,76
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      children: [{ age: 1 }]
+      prior_year_income: 7315
+    expect: { status: eligible, min: "2291.76", max: "2291.76" }
+
+  - name: one euro above the 1.º escalão limit
+    # 7 316 / 2 = 3 658 → 2.º; 161,65 × 12 = 1 939,80
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      children: [{ age: 1 }]
+      prior_year_income: 7316
+    expect: { status: eligible, min: "1939.80", max: "1939.80" }

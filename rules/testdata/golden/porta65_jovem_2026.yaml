@@ -1,0 +1,110 @@
+# Golden cases for Porta 65 Jovem, 2026. RMR from the IHRU 2026 table.
+# Limits: monthly income ≤ min(4 × 920, 4 × RMR); rent ≤ 60 % of monthly income.
+# First-year support 30 %–50 % × min(rent, RMR) × 12.
+rule: porta65_jovem
+year: 2026
+cases:
+  - name: single in Lisboa T1 below the RMR
+    # 24 000 / 12 = 2 000 ≤ 3 680; 900 ≤ 1 200; base 900 → 3 240–5 400
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1 } }
+    expect: { status: likely, min: "3240.00", max: "5400.00", reasons: [rmr, support_rate_range, competitive] }
+
+  - name: rent above the RMR uses the RMR
+    # base min(1 100, 1 006) = 1 006 → 3 621,60–6 036
+    household:
+      municipality: LISBOA
+      adults: [{ age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: renting, rent: { monthly: 1100, typology: 1 } }
+    expect: { status: likely, min: "3621.60", max: "6036.00" }
+
+  - name: single aged 36 is too old
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 36, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [age_above_max] }
+
+  - name: couple where one is 36
+    # 40 000 / 12 = 3 333,33 ≤ 3 680; base 1 000 → 3 600–6 000
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 36, income_cat_a: 20000 }, { age_on_31_dec: 30, income_cat_a: 20000 }]
+      housing: { tenure: renting, rent: { monthly: 1000, typology: 2 } }
+    expect: { status: likely, min: "3600.00", max: "6000.00" }
+
+  - name: couple both over 35
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 36, income_cat_a: 20000 }, { age_on_31_dec: 37, income_cat_a: 10000 }]
+      housing: { tenure: renting, rent: { monthly: 1000, typology: 2 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [age_above_max] }
+
+  - name: income above 4 × RMMG, near miss
+    # 48 000 / 12 = 4 000 > 3 680, within 10 %
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 30, income_cat_a: 48000 }]
+      housing: { tenure: renting, rent: { monthly: 1200, typology: 1 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_limit], near_miss: income_near_limit }
+
+  - name: rent above 60 % of income
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 25, income_cat_a: 12000 }]
+      housing: { tenure: renting, rent: { monthly: 700, typology: 0 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [rent_above_effort_limit] }
+
+  - name: T3 without dependents and rent above the T2 RMR
+    household:
+      municipality: Porto
+      adults: [{ age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: renting, rent: { monthly: 1200, typology: 3 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [typology_too_large] }
+
+  - name: unknown municipality
+    household:
+      municipality: Atlantis
+      adults: [{ age_on_31_dec: 30, income_cat_a: 20000 }]
+      housing: { tenure: renting, rent: { monthly: 500, typology: 1 } }
+    expect: { status: need_more_info, min: "0", max: "0", reasons: [unknown_municipality] }
+
+  - name: small municipality, income limit set by 4 × RMR
+    # Vouzela T0 RMR 399 → limit min(3 680, 1 596); 1 500 ok; base 399 → 1 436,40–2 394
+    household:
+      municipality: Vouzela
+      adults: [{ age_on_31_dec: 30, income_cat_a: 18000 }]
+      housing: { tenure: renting, rent: { monthly: 450, typology: 0 } }
+    expect: { status: likely, min: "1436.40", max: "2394.00" }
+
+  - name: category B counts at 70 %
+    # 20 000 × 0,7 / 12 = 1 166,67; Porto T1 RMR 866; base 600 → 2 160–3 600
+    household:
+      municipality: Porto
+      adults: [{ age_on_31_dec: 27, income_cat_b: 20000 }]
+      housing: { tenure: renting, rent: { monthly: 600, typology: 1 } }
+    expect: { status: likely, min: "2160.00", max: "3600.00" }
+
+  - name: missing typology
+    household:
+      municipality: Porto
+      adults: [{ age_on_31_dec: 27, income_cat_a: 20000 }]
+      housing: { tenure: renting, rent: { monthly: 600 } }
+    expect: { status: need_more_info, min: "0", max: "0", reasons: [missing_location] }
+
+  - name: municipality matched without accents
+    # Évora T1 RMR 531; limit min(3 680, 2 124); base 500 → 1 800–3 000
+    household:
+      municipality: Évora
+      adults: [{ age_on_31_dec: 26, income_cat_a: 18000 }]
+      housing: { tenure: renting, rent: { monthly: 500, typology: 1 } }
+    expect: { status: likely, min: "1800.00", max: "3000.00" }
+
+  - name: under 18
+    household:
+      municipality: Porto
+      adults: [{ age_on_31_dec: 17, income_cat_a: 9000 }]
+      housing: { tenure: renting, rent: { monthly: 300, typology: 0 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [age_below_min] }

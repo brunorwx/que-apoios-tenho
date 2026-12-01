@@ -1,0 +1,39 @@
+# benefit-abono-familia Specification
+
+## Purpose
+Estimates the abono de família escalão and yearly amount for a household's children, including the Garantia para a Infância top-up.
+
+## Requirements
+
+### Requirement: Abono escalão
+The reference income SHALL be household income ÷ (entitled children + 1).
+
+The reference income SHALL use the income of the evaluation year − `abono.income_reference_lag_years`.
+
+The escalão limits SHALL be `abono.escalao_ias_factors` × `abono.reference_ias` × `abono.ias_months`, each limit inclusive.
+
+#### Scenario: Exactly on the 1.º escalão limit
+- **WHEN** a single adult's 2025 income was 7 315 € with one child aged 1
+- **THEN** the escalão is 1.º and the estimate is 2 291,76 €
+
+### Requirement: Abono amount
+Each child SHALL receive the 2026 amount for their escalão and age band.
+
+When the household has at least `abono.young_siblings_threshold` children aged ≤ 36 months, each of them SHALL add the sibling bonus.
+
+Single-parent households SHALL add `abono.monoparental_increase`.
+
+Amounts SHALL be rounded to the cent per child.
+
+In the 1.º escalão, children aged 6–16 SHALL be paid twice in September.
+
+#### Scenario: Single parent, two children
+- **WHEN** a single parent with 2025 income of 13 500 € has children aged 2 and 7
+- **THEN** the estimate is (242,48 + 112,70) × 12 = 4 262,16 €
+
+### Requirement: Garantia para a Infância
+In the 1.º escalão with reference income ≤ `garantia_infancia.income_limit`, each child aged ≤ `garantia_infancia.max_age` SHALL receive at least `garantia_infancia.monthly_guaranteed` per month.
+
+#### Scenario: Extreme poverty top-up
+- **WHEN** 2025 income was 4 000 € with one child aged 8
+- **THEN** the estimate is 127,33 × 12 + 75,13 (September) = 1 603,09 €

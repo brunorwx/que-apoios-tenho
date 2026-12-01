@@ -3,6 +3,7 @@ package rules_test
 import (
 	"math/rand/v2"
 	"testing"
+	"time"
 
 	"github.com/shopspring/decimal"
 
@@ -32,13 +33,35 @@ func randomHousehold(r *rand.Rand, year int) domain.Household {
 			PriorYearsWithABIncome: prior,
 		})
 	}
+	for range r.IntN(4) {
+		h.Children = append(h.Children, domain.Child{Age: r.IntN(25)})
+	}
+	h.SingleParent = len(h.Adults) == 1 && len(h.Children) > 0 && r.IntN(2) == 0
+	if r.IntN(2) == 0 {
+		v := decimal.NewFromInt(int64(r.IntN(80000)))
+		h.PriorYearIncome = &v
+	}
+	benefits := []domain.Benefit{domain.BenefitRSI, domain.BenefitCSI, domain.BenefitAbono, domain.BenefitAbono1, domain.BenefitDesemprego, domain.BenefitPorta65}
+	for _, b := range benefits {
+		if r.IntN(8) == 0 {
+			h.CurrentBenefits = append(h.CurrentBenefits, b)
+		}
+	}
+	kva := decimal.RequireFromString([]string{"3.45", "4.6", "6.9", "10.35"}[r.IntN(4)])
+	h.Energy = domain.Energy{ContractedPowerKVA: &kva, HasNaturalGas: r.IntN(3) == 0}
+	h.Municipality = []string{"Lisboa", "Porto", "Vouzela", "Évora", "Nowhere"}[r.IntN(5)]
 	tenures := []domain.Tenure{domain.TenureBuying, domain.TenureRenting, domain.TenureOwner, domain.TenureOther}
 	h.Housing.Tenure = tenures[r.IntN(len(tenures))]
-	if h.Housing.Tenure == domain.TenureBuying {
+	switch h.Housing.Tenure {
+	case domain.TenureBuying:
 		h.Housing.Purchase = &domain.Purchase{
 			Price:                 decimal.NewFromInt(int64(r.IntN(900000))),
 			FirstOwnPermanentHome: r.IntN(5) > 0,
 		}
+	case domain.TenureRenting:
+		typ := r.IntN(6)
+		date := time.Date(2010+r.IntN(16), time.Month(1+r.IntN(12)), 1, 0, 0, 0, 0, time.UTC)
+		h.Housing.Rent = &domain.Rent{Monthly: decimal.NewFromInt(int64(r.IntN(2000))), Typology: &typ, ContractDate: &date}
 	}
 	return h
 }
@@ -123,10 +146,50 @@ func TestEvaluateUnknownYear(t *testing.T) {
 
 func TestNoAdultsNeedsMoreInfo(t *testing.T) {
 	p, _ := params.MustDefault().ForYear(2026)
-	for _, r := range rules.All() {
+	for _, id := range []string{"irs_jovem", "imt_jovem", "garantia_publica_habitacao", "tarifa_social_energia"} {
+		r, _ := rules.ByID(id)
 		h := domain.Household{Year: 2026, Housing: domain.Housing{Tenure: domain.TenureBuying, Purchase: &domain.Purchase{Price: decimal.NewFromInt(1), FirstOwnPermanentHome: true, BuyerIDs: []string{"ghost"}}}}
 		if got := r.Evaluate(h, p).Status; got != domain.StatusNeedMoreInfo {
 			t.Errorf("%s: status %s, want need_more_info", r.ID(), got)
+		}
+	}
+}
+
+// Means-tested supports: more income never increases the estimate.
+// Porta 65 Jovem is excluded on purpose: its rent ≤ 60 % of income rule is an
+// income floor, so very low incomes do not qualify.
+func TestPropertyMeansTestedMonotonic(t *testing.T) {
+	set := params.MustDefault()
+	p, _ := set.ForYear(2026)
+	r := rand.New(rand.NewPCG(5, 6))
+	step := decimal.NewFromInt(500)
+	limit := decimal.NewFromInt(80000)
+	for _, id := range []string{"apoio_renda", "abono_familia", "tarifa_social_energia"} {
+		rule, _ := rules.ByID(id)
+		for range propertyRuns / 10 {
+			base := randomHousehold(r, 2026)
+			if id == "apoio_renda" {
+				typ := 1
+				date := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+				base.Housing = domain.Housing{Tenure: domain.TenureRenting, Rent: &domain.Rent{Monthly: decimal.NewFromInt(int64(300 + r.IntN(1200))), Typology: &typ, ContractDate: &date}}
+			}
+			base.CurrentBenefits = nil
+			prevMax := decimal.NewFromInt(1 << 30)
+			for income := decimal.Zero; income.LessThan(limit); income = income.Add(step) {
+				h := base
+				h.Adults = append([]domain.Person(nil), base.Adults...)
+				for i := range h.Adults {
+					h.Adults[i].IncomeCatA, h.Adults[i].IncomeCatB, h.Adults[i].IncomePension = decimal.Zero, decimal.Zero, decimal.Zero
+				}
+				h.Adults[0].IncomeCatA = income
+				inc := income
+				h.PriorYearIncome = &inc
+				got := rule.Evaluate(h, p).AnnualEUR.Max
+				if got.GreaterThan(prevMax) {
+					t.Fatalf("%s: estimate rose from %s to %s at income %s (%+v)", id, prevMax, got, income, h)
+				}
+				prevMax = got
+			}
 		}
 	}
 }

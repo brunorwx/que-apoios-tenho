@@ -1,0 +1,17 @@
+# Example household: a single parent renting in Porto with two children.
+year: 2026
+municipality: Porto
+single_parent: true
+adults:
+  - { id: rita, age_on_31_dec: 33, income_cat_a: 14000, prior_years_with_ab_income: 11 }
+children:
+  - { age: 2 }
+  - { age: 7 }
+prior_year_income: 13500
+housing:
+  tenure: renting
+  rent: { monthly: 750, contract_date: "2021-09-01", typology: 2 }
+energy:
+  contracted_power_kva: 3.45
+  has_natural_gas: true
+current_benefits: [abono]

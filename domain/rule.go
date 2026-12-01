@@ -1,6 +1,10 @@
 package domain
 
-import "github.com/shopspring/decimal"
+import (
+	"time"
+
+	"github.com/shopspring/decimal"
+)
 
 // Params gives a rule read access to the parameters of one year. Formulas
 // read every number through it; they never hard-code values.
@@ -12,6 +16,13 @@ type Params interface {
 	Int(key string) int
 	Brackets(key string) BracketTable
 	Steps(key string) StepTable
+	// Date returns a date parameter (e.g. a contract cutoff or a deadline).
+	Date(key string) time.Time
+	// Lookup returns one row of a keyed table (e.g. RMR by municipality, or
+	// abono amounts by escalão) and whether the row exists.
+	Lookup(key, row string) ([]decimal.Decimal, bool)
+	// LookupAll returns every row of a keyed table.
+	LookupAll(key string) map[string][]decimal.Decimal
 	// Source returns the citation for a parameter or table.
 	Source(key string) Source
 	// ForYear returns another year's parameters (e.g. prior-year IAS for rules

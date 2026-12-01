@@ -4,6 +4,9 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 func TestDefaultLoadsAndValidates(t *testing.T) {
@@ -123,5 +126,76 @@ func TestLoadAcceptsModelWithLocalURL(t *testing.T) {
 		strings.NewReplacer("https://example.org", "docs/modelling.md", "verification: official", "verification: model").Replace(meta) + "\n"
 	if err := load(t, body); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestRMRTable2026(t *testing.T) {
+	y, _ := MustDefault().ForYear(2026)
+	const municipalities = 308 // all Portuguese municipalities
+	if n := len(y.LookupRows("porta65.rmr")); n != municipalities {
+		t.Fatalf("RMR rows = %d, want %d", n, municipalities)
+	}
+	// Spot checks against the IHRU PDF.
+	for name, want := range map[string][2]string{
+		"Lisboa":                      {"1", "1006"},
+		"PORTO":                       {"0", "587"},
+		"Évora":                       {"1", "531"},
+		"Vila Real de Santo António":  {"5", "1257"},
+		"Figueira de Castelo Rodrigo": {"2", "495"},
+	} {
+		row, ok := y.Lookup("porta65.rmr", name)
+		if !ok {
+			t.Errorf("%s: missing", name)
+			continue
+		}
+		col := int(decimal.RequireFromString(want[0]).IntPart())
+		if !row[col].Equal(decimal.RequireFromString(want[1])) {
+			t.Errorf("%s T%d = %s, want %s", name, col, row[col], want[1])
+		}
+	}
+	if m, _ := y.Meta("porta65.rmr"); m.Verification != VerificationOfficial {
+		t.Error("RMR must be official")
+	}
+	if !y.Date("apoio_renda.contract_cutoff").Equal(time.Date(2023, 3, 15, 0, 0, 0, 0, time.UTC)) {
+		t.Error("apoio_renda cutoff")
+	}
+	if len(y.LookupAll("abono.monthly_amounts")) != 4 {
+		t.Error("abono amounts rows")
+	}
+}
+
+func TestLookupAndDateErrors(t *testing.T) {
+	y, _ := MustDefault().ForYear(2026)
+	for name, f := range map[string]func(){
+		"Date":      func() { y.Date("nope") },
+		"Lookup":    func() { y.Lookup("nope", "x") },
+		"LookupAll": func() { y.LookupAll("nope") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Error("expected panic")
+				}
+			}()
+			f()
+		})
+	}
+	bad := map[string]string{
+		"bad date":     "year: 2026\ndates:\n  d:\n    value: soon\n    " + meta + "\n",
+		"bad lookup":   "year: 2026\nlookups:\n  l:\n    " + meta + "\n    rows:\n      a: [x]\n",
+		"column count": "year: 2026\nlookups:\n  l:\n    " + meta + "\n    columns: [a, b]\n    rows:\n      a: [\"1\"]\n",
+		"dup row":      "year: 2026\nlookups:\n  l:\n    " + meta + "\n    rows:\n      Évora: [\"1\"]\n      EVORA: [\"2\"]\n",
+		"bad name":     "",
+	}
+	for name, body := range bad {
+		t.Run(name, func(t *testing.T) {
+			fsys := fstest.MapFS{"2026.yaml": {Data: []byte(body)}}
+			if name == "bad name" {
+				fsys = fstest.MapFS{"rates.yaml": {Data: []byte("year: 2026\n")}}
+			}
+			if _, err := Load(fsys); err == nil {
+				t.Error("expected error")
+			}
+		})
 	}
 }

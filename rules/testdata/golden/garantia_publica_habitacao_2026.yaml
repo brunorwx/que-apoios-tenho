@@ -1,0 +1,70 @@
+# Golden cases for the garantia pública (DL 44/2024), 2026. It is a guarantee,
+# not money: the estimate is always 0 €; the reasons state the amount.
+rule: garantia_publica_habitacao
+year: 2026
+cases:
+  - name: single aged 30 buying for 300 000 €
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "0", max: "0", reasons: [buyer_ok, guarantee_amount, bank_decides] }
+
+  - name: exactly at the 450 000 € limit
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 50000 }]
+      housing: { tenure: buying, purchase: { price: 450000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "0", max: "0" }
+
+  - name: one euro above the price limit
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 50000 }]
+      housing: { tenure: buying, purchase: { price: 450001, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [price_above_limit], near_miss: price_near_limit }
+
+  - name: buyer turning 36 this year
+    household:
+      adults: [{ age_on_31_dec: 36, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: likely, min: "0", max: "0", reasons: [buyer_age_borderline] }
+
+  - name: buyer aged 37
+    household:
+      adults: [{ age_on_31_dec: 37, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_age_above_max] }
+
+  - name: every borrower must qualify
+    household:
+      adults: [{ id: a, age_on_31_dec: 30, income_cat_a: 30000 }, { id: b, age_on_31_dec: 40, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_age_above_max] }
+
+  - name: income above the 8.º escalão
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 90000 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_income_above_limit] }
+
+  - name: not the first home
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: false } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [not_first_home] }
+
+  - name: renting does not apply
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: renting }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [not_buying] }
+
+  - name: buyer under 18
+    household:
+      adults: [{ age_on_31_dec: 17 }]
+      housing: { tenure: buying, purchase: { price: 100000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_age_below_min] }
+
+  - name: only the named borrower counts
+    household:
+      adults: [{ id: a, age_on_31_dec: 45, income_cat_a: 30000 }, { id: b, age_on_31_dec: 30, income_cat_a: 30000 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true, buyer_ids: [b] } }
+    expect: { status: eligible, min: "0", max: "0", reasons: [buyer_ok] }

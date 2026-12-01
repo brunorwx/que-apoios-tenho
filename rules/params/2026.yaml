@@ -138,6 +138,450 @@ scalars:
     verified_on: 2026-12-01
     verification: model
 
+  rmmg:
+    value: "920"
+    unit: EUR/month
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Retribuição mínima mensal garantida 2026 (as stated in the SS abono guide)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  calendar.months_per_year:
+    value: "12"
+    unit: months
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Calendar constant
+    source_url: docs/modelling.md
+    verified_on: 2026-12-01
+    verification: model
+
+  apoio_renda.income_limit:
+    value: "39791"
+    unit: EUR/year (household gross)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "IHRU Guia Apoio Extraordinário à Renda (dez. 2025): limite do 6.º escalão IRS para os rendimentos de 2024, usados no apoio de 2026"
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  apoio_renda.income_reference_lag_years:
+    value: "2"
+    unit: years before the evaluation year
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "IHRU Guia: o apoio de 2026 usa a declaração de IRS entregue em 2025 (rendimentos de 2024)"
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  apoio_renda.income_months:
+    value: "14"
+    unit: divisor (rendimento médio mensal = anual / 14)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: IHRU Guia, cap. 4
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  apoio_renda.effort_rate:
+    value: "0.35"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DL 20-B/2023; IHRU Guia, cap. 2 e 4
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  apoio_renda.max_monthly:
+    value: "200"
+    unit: EUR/month
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DL 20-B/2023; IHRU Guia, cap. 1 e 4
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.reference_ias:
+    # SOURCE: the brief's VERIFY item. Initial requests in 2026 use 2025 income with IAS 2025;
+    # ongoing awards (manutenção) use 2024 income with IAS 2024 = 509,26 €.
+    value: "522.50"
+    unit: EUR/month (IAS of the income reference year)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Abono de Família (SS): pedidos feitos em 2026 usam os rendimentos de 2025 e o IAS de 2025"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.income_reference_lag_years:
+    value: "1"
+    unit: years before the evaluation year
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D2.1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.ias_months:
+    value: "14"
+    unit: multiplier (escalões em × IAS × 14)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D2.1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.monoparental_increase:
+    value: "0.5"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Majorações do Abono de Família (+50 %)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.age_band_young_max_years:
+    value: "2"
+    unit: years (≤ 36 months band, approximated by whole years)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.age_band_mid_max_years:
+    value: "5"
+    unit: years (36–72 months band, approximated by whole years)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.young_siblings_threshold:
+    value: "2"
+    unit: children aged ≤ 36 months (bonus with 2; higher bonus with more than 2)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Majorações do Abono de Família, Quadro 1"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.max_age_unconditional:
+    value: "15"
+    unit: years (until 16; afterwards only while studying)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, E2
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.max_age_studying:
+    value: "23"
+    unit: years (until 24 in higher education)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, E2
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.september_min_age:
+    value: "6"
+    unit: years
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D1 (setembro a dobrar, 1.º escalão, 6–16 anos a estudar)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  abono.september_max_age:
+    value: "16"
+    unit: years
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_infancia.income_limit:
+    value: "2495.37"
+    unit: EUR/year (rendimento de referência)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Abono de Família, D1 nota (1): 0,35 × IAS × 14 com o IAS do ano dos rendimentos (2024: 509,26 €)"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_infancia.monthly_guaranteed:
+    # SOURCE: derived from the table row '1.º escalão + garantia para a infância' (127,33 € = 1 527,96 €/year).
+    # VERIFY against the Guia Prático Garantia para a Infância.
+    value: "127.33"
+    unit: EUR/month per child
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Majorações do Abono de Família, Situação 1: 1.º escalão + garantia para a infância (> 36 meses)"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_infancia.max_age:
+    value: "17"
+    unit: years (crianças e jovens até 18 anos)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Majorações do Abono de Família, nota (1)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.income_limit:
+    value: "6272.64"
+    unit: EUR/year (household)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGEG — condições de atribuição da tarifa social; ERSE folheto out/2026
+    source_url: https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/quais-as-condicoes-de-atribuicao-da-tarifa-social-de-energia/
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.no_income_member_increase:
+    value: "0.5"
+    unit: fraction per member without income (incl. the holder)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGEG — condições de atribuição
+    source_url: https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/quais-as-condicoes-de-atribuicao-da-tarifa-social-de-energia/
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.max_members:
+    value: "10"
+    unit: members
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGEG — condições de atribuição
+    source_url: https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/quais-as-condicoes-de-atribuicao-da-tarifa-social-de-energia/
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.max_kva:
+    value: "6.9"
+    unit: kVA
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGEG — condições de atribuição; ERSE folheto out/2026
+    source_url: https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/quais-as-condicoes-de-atribuicao-da-tarifa-social-de-energia/
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.gas_max_m3:
+    value: "500"
+    unit: m3/year (low pressure)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGEG — condições de atribuição; ERSE folheto out/2026
+    source_url: https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/quais-as-condicoes-de-atribuicao-da-tarifa-social-de-energia/
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.electricity_discount:
+    value: "0.338"
+    unit: fraction of the bill before taxes (average)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "ERSE folheto Tarifa Social, out/2026: desconto médio de 33,8 % em janeiro de 2026"
+    source_url: https://www.erse.pt/media/aevnfxsy/tarifa-social_eletricidade_gas_out2026_pt.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.gas_discount:
+    value: "0.312"
+    unit: fraction of the bill before taxes (average)
+    valid_from: 2026-01-01
+    valid_to: 2027-09-30
+    source: "ERSE folheto Tarifa Social, out/2026: 31,2 % de out/2026 a set/2027"
+    source_url: https://www.erse.pt/media/aevnfxsy/tarifa-social_eletricidade_gas_out2026_pt.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.typical_electricity_monthly_discount:
+    value: "13.44"
+    unit: "EUR/month (ERSE example: 1 900 kWh/year, 3,45 kVA)"
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: ERSE folheto Tarifa Social, out/2026, exemplo
+    source_url: https://www.erse.pt/media/aevnfxsy/tarifa-social_eletricidade_gas_out2026_pt.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  tarifa_social.typical_gas_monthly_discount:
+    value: "7.16"
+    unit: "EUR/month (ERSE example: 138 m3/year)"
+    valid_from: 2026-01-01
+    valid_to: 2027-09-30
+    source: ERSE folheto Tarifa Social, out/2026, exemplo
+    source_url: https://www.erse.pt/media/aevnfxsy/tarifa-social_eletricidade_gas_out2026_pt.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.min_age:
+    value: "18"
+    unit: years
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Portal da Habitação — Porta 65 Jovem, FAQ 2
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.max_age:
+    value: "35"
+    unit: years (at the 1st day of the application month)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 2; Portaria 277-A/2010 art. 7.º n.º 6
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.couple_max_age:
+    value: "37"
+    unit: years (one member of a young couple)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 2
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.income_rmmg_factor:
+    value: "4"
+    unit: multiple of RMMG (rendimento mensal corrigido)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 9
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.income_rmr_factor:
+    value: "4"
+    unit: multiple of the RMR
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 9
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.max_effort_rate:
+    value: "0.60"
+    unit: fraction (rent / gross monthly income)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 5 e 9
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.cat_b_factor:
+    value: "0.70"
+    unit: fraction of category B (services) counted
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 14
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.income_months:
+    value: "12"
+    unit: divisor (rendimento mensal = anual / 12)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 14
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65.max_typology_no_dependents:
+    value: "2"
+    unit: bedrooms (T2) for one or two young people without dependents
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Porta 65 Jovem, FAQ 4 (Quadro III da Portaria 277-A/2010)
+    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.min_age:
+    value: "18"
+    unit: years
+    valid_from: 2024-07-11
+    valid_to: 2026-12-31
+    source: Decreto-Lei n.º 44/2024, art. 2.º a)
+    source_url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.max_age:
+    value: "35"
+    unit: years
+    valid_from: 2024-07-11
+    valid_to: 2026-12-31
+    source: Decreto-Lei n.º 44/2024, art. 2.º a)
+    source_url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.max_price:
+    value: "450000"
+    unit: EUR (valor da transação)
+    valid_from: 2024-07-11
+    valid_to: 2026-12-31
+    source: Decreto-Lei n.º 44/2024, art. 2.º e)
+    source_url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.max_share:
+    value: "0.15"
+    unit: fraction of the transaction value
+    valid_from: 2024-07-11
+    valid_to: 2026-12-31
+    source: Decreto-Lei n.º 44/2024, art. 2.º f)
+    source_url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.income_limit:
+    value: "86634"
+    unit: EUR/year (upper limit of the 8.º escalão, CIRS art. 68.º, 2026)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Decreto-Lei n.º 44/2024, art. 2.º b) + CIRS art. 68.º
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx
+    verified_on: 2026-12-01
+    verification: official
+
 brackets:
   irs.general_rates:
     unit: fraction of rendimento coletável
@@ -207,3 +651,98 @@ steps:
       - { from: 2, to: 4,  value: "0.75" }
       - { from: 5, to: 7,  value: "0.50" }
       - { from: 8, to: 10, value: "0.25" }
+
+dates:
+  apoio_renda.contract_cutoff:
+    value: 2023-03-15
+    unit: date (contracts signed until this day, inclusive)
+    valid_from: 2023-01-01
+    valid_to: 2028-12-31
+    source: DL 20-B/2023; IHRU Guia Apoio Extraordinário à Renda, cap. 2
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  apoio_renda.end:
+    value: 2028-12-31
+    unit: date (programme end)
+    valid_from: 2023-01-01
+    valid_to: 2028-12-31
+    source: IHRU Guia Apoio Extraordinário à Renda, cap. 5
+    source_url: https://www.portaldahabitacao.pt/web/guest/apextrrendaguiaapoio
+    verified_on: 2026-12-01
+    verification: official
+
+  garantia_publica.contract_deadline:
+    # SOURCE: Government explainer. The OE 2027 proposal plans to extend the
+    # scheme, but no extension is published yet (checked 2026-12-01).
+    value: 2026-12-31
+    unit: date (credit contracts signed until this day)
+    valid_from: 2024-07-11
+    valid_to: 2026-12-31
+    source: Governo — "Garantia Pública, o que é e como funciona" (contratos até 31 de dezembro de 2026)
+    source_url: https://www.portugal.gov.pt/pt/gc24/comunicacao/noticia?i=garantia-publica-o-que-e-e-como-funciona
+    verified_on: 2026-12-01
+    verification: official
+
+lookups:
+  abono.escalao_ias_factors:
+    unit: multiples of IAS × 14 (upper limits of escalões 1–4; above the last is escalão 5)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família, D2.1 (0,5 / 1 / 1,7 / 2,5 × IAS × 14)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      limits: ["0.5", "1", "1.7", "2.5"]
+
+  abono.monthly_amounts:
+    unit: EUR/month per child by escalão; 0 = not entitled
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família para Crianças e Jovens, D1 (valores 2026)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    verified_on: 2026-12-01
+    verification: official
+    columns: [up_to_36_months, 36_to_72_months, over_72_months]
+    rows:
+      "1": ["190.98", "75.13", "75.13"]
+      "2": ["161.65", "75.13", "75.13"]
+      "3": ["132.07", "59.33", "54.35"]
+      "4": ["88.43", "44.77", "0"]
+
+  abono.young_siblings_bonus:
+    # SOURCE: the main guide lists 9,28 € for the 4.º escalão with 2 children;
+    # the Majorações guide lists 39,28 €, which matches its own totals table
+    # (88,43 + 39,28 = 127,71 €). Using 39,28 €.
+    unit: EUR/month per child aged ≤ 36 months when the household has 2 / more than 2 such children
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Majorações do Abono de Família, Quadro 1
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    verified_on: 2026-12-01
+    verification: official
+    columns: [two_children, more_than_two]
+    rows:
+      "1": ["64.96", "106.96"]
+      "2": ["57.64", "92.32"]
+      "3": ["54.35", "85.76"]
+      "4": ["39.28", "55.70"]
+
+  porta65.support_rates:
+    # SOURCE: the official image shows "2" for 3.º escalão / 13–24 months; read
+    # as 20 (the pattern is 10-point steps). Escalão depends on the candidacy's
+    # points (Quadro V, not published as text), so we show the 3.º–1.º range.
+    unit: fraction of min(rent, RMR) by escalão (1.º, 2.º, 3.º) and support period
+    valid_from: 2024-09-01
+    valid_to: 2026-12-31
+    source: Portaria 277-A/2010 art. 2.º n.º 2 e Quadro I (redação Portaria 238/2024/1); Portal da Habitação FAQ 7
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2010-114457615
+    verified_on: 2026-12-01
+    verification: official
+    columns: [months_1_to_12, months_13_to_24, months_25_to_60]
+    rows:
+      "1": ["0.50", "0.35", "0.25"]
+      "2": ["0.40", "0.30", "0.20"]
+      "3": ["0.30", "0.20", "0.10"]

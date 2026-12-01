@@ -4,6 +4,7 @@ package api
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/shopspring/decimal"
 
@@ -15,7 +16,19 @@ import (
 // Disclaimer is shown with every response.
 const Disclaimer = "Estimativa, não vinculativa. Serve apenas de orientação: a decisão oficial cabe sempre à entidade responsável."
 
-const maxPlausibleAge = 120
+const (
+	maxPlausibleAge = 120
+	maxTypology     = 5
+)
+
+func knownBenefit(b string) bool {
+	for _, k := range KnownBenefits {
+		if string(k) == b {
+			return true
+		}
+	}
+	return false
+}
 
 // HouseholdInput is the wire format (JSON and YAML) of a household.
 type HouseholdInput struct {
@@ -25,6 +38,35 @@ type HouseholdInput struct {
 	Children     []ChildInput  `json:"children,omitempty" yaml:"children,omitempty"`
 	SingleParent bool          `json:"single_parent,omitempty" yaml:"single_parent,omitempty"`
 	Housing      HousingInput  `json:"housing" yaml:"housing"`
+	Energy       EnergyInput   `json:"energy,omitempty" yaml:"energy,omitempty"`
+	// PriorYearIncome is the household's gross income last year (optional).
+	PriorYearIncome *decimal.Decimal `json:"prior_year_income,omitempty" yaml:"prior_year_income,omitempty"`
+	// CurrentBenefits lists benefits already received (see domain.Benefit).
+	CurrentBenefits []string `json:"current_benefits,omitempty" yaml:"current_benefits,omitempty"`
+}
+
+// EnergyInput describes energy contracts.
+type EnergyInput struct {
+	ContractedPowerKVA     *decimal.Decimal `json:"contracted_power_kva,omitempty" yaml:"contracted_power_kva,omitempty"`
+	HasNaturalGas          bool             `json:"has_natural_gas,omitempty" yaml:"has_natural_gas,omitempty"`
+	MonthlyElectricityBill *decimal.Decimal `json:"monthly_electricity_bill,omitempty" yaml:"monthly_electricity_bill,omitempty"`
+	MonthlyGasBill         *decimal.Decimal `json:"monthly_gas_bill,omitempty" yaml:"monthly_gas_bill,omitempty"`
+}
+
+// RentInput describes a rental contract.
+type RentInput struct {
+	Monthly decimal.Decimal `json:"monthly" yaml:"monthly"`
+	// ContractDate is YYYY-MM-DD (optional).
+	ContractDate string `json:"contract_date,omitempty" yaml:"contract_date,omitempty"`
+	// Typology is 0..5 for T0..T5 (optional).
+	Typology *int `json:"typology,omitempty" yaml:"typology,omitempty"`
+}
+
+// KnownBenefits lists the accepted current_benefits values.
+var KnownBenefits = []domain.Benefit{
+	domain.BenefitAbono, domain.BenefitAbono1, domain.BenefitRSI, domain.BenefitCSI, domain.BenefitPSI,
+	domain.BenefitDesemprego, domain.BenefitPensaoSocialInvalidez, domain.BenefitPensaoSocialVelhice,
+	domain.BenefitPorta65, domain.BenefitApoioRenda,
 }
 
 // PersonInput is one adult.
@@ -47,6 +89,7 @@ type ChildInput struct {
 type HousingInput struct {
 	Tenure   string         `json:"tenure" yaml:"tenure"`
 	Purchase *PurchaseInput `json:"purchase,omitempty" yaml:"purchase,omitempty"`
+	Rent     *RentInput     `json:"rent,omitempty" yaml:"rent,omitempty"`
 }
 
 // PurchaseInput describes a planned purchase.
@@ -96,6 +139,34 @@ func (in HouseholdInput) Validate() error {
 	default:
 		return fmt.Errorf("housing.tenure: unknown value %q", in.Housing.Tenure)
 	}
+	for i, c := range in.Children {
+		if c.Age < 0 || c.Age > maxPlausibleAge {
+			return fmt.Errorf("children[%d]: implausible age %d", i, c.Age)
+		}
+	}
+	if r := in.Housing.Rent; r != nil {
+		if r.Monthly.Sign() < 0 {
+			return fmt.Errorf("housing.rent.monthly cannot be negative")
+		}
+		if r.ContractDate != "" {
+			if _, err := time.Parse(time.DateOnly, r.ContractDate); err != nil {
+				return fmt.Errorf("housing.rent.contract_date: want YYYY-MM-DD")
+			}
+		}
+		if r.Typology != nil && (*r.Typology < 0 || *r.Typology > maxTypology) {
+			return fmt.Errorf("housing.rent.typology: want 0..%d", maxTypology)
+		}
+	}
+	for _, b := range in.CurrentBenefits {
+		if !knownBenefit(b) {
+			return fmt.Errorf("current_benefits: unknown value %q", b)
+		}
+	}
+	for _, v := range []*decimal.Decimal{in.PriorYearIncome, in.Energy.ContractedPowerKVA, in.Energy.MonthlyElectricityBill, in.Energy.MonthlyGasBill} {
+		if v != nil && v.Sign() < 0 {
+			return fmt.Errorf("amounts cannot be negative")
+		}
+	}
 	if p := in.Housing.Purchase; p != nil {
 		if p.Price.Sign() < 0 {
 			return fmt.Errorf("housing.purchase.price cannot be negative")
@@ -116,6 +187,23 @@ func (in HouseholdInput) ToDomain() domain.Household {
 		Municipality: in.Municipality,
 		SingleParent: in.SingleParent,
 		Housing:      domain.Housing{Tenure: domain.Tenure(in.Housing.Tenure)},
+		Energy: domain.Energy{
+			ContractedPowerKVA:     in.Energy.ContractedPowerKVA,
+			HasNaturalGas:          in.Energy.HasNaturalGas,
+			MonthlyElectricityBill: in.Energy.MonthlyElectricityBill,
+			MonthlyGasBill:         in.Energy.MonthlyGasBill,
+		},
+		PriorYearIncome: in.PriorYearIncome,
+	}
+	for _, b := range in.CurrentBenefits {
+		h.CurrentBenefits = append(h.CurrentBenefits, domain.Benefit(b))
+	}
+	if r := in.Housing.Rent; r != nil {
+		rent := &domain.Rent{Monthly: r.Monthly, Typology: r.Typology}
+		if d, err := time.Parse(time.DateOnly, r.ContractDate); err == nil {
+			rent.ContractDate = &d
+		}
+		h.Housing.Rent = rent
 	}
 	for i, a := range in.Adults {
 		id := a.ID

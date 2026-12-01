@@ -2,18 +2,72 @@
 // on any framework, transport or storage concern.
 package domain
 
-import "github.com/shopspring/decimal"
+import (
+	"time"
+
+	"github.com/shopspring/decimal"
+)
 
 // Household is everything the questionnaire collects about one "agregado".
 type Household struct {
 	// Year is the evaluation year (the tax/benefit year the user asks about).
 	Year int
-	// Municipality is the INE municipality code (needed for Porta 65 RMR tables).
+	// Municipality is the municipality name as in the IHRU RMR table (matching
+	// ignores case and accents). Needed for Porta 65.
 	Municipality string
 	Adults       []Person
 	Children     []Child
 	SingleParent bool
 	Housing      Housing
+	Energy       Energy
+	// PriorYearIncome is the household's gross annual income in Year-1, when
+	// the user knows it. Rules whose income reference year precedes the
+	// evaluation year use it instead of the current-year income.
+	PriorYearIncome *decimal.Decimal
+	// CurrentBenefits lists supports someone in the household already receives.
+	CurrentBenefits []Benefit
+}
+
+// Benefit identifies a social benefit the household may already receive.
+type Benefit string
+
+const (
+	BenefitAbono                 Benefit = "abono"      // abono de família, any escalão
+	BenefitAbono1                Benefit = "abono_1"    // abono de família, 1.º escalão
+	BenefitRSI                   Benefit = "rsi"        // rendimento social de inserção
+	BenefitCSI                   Benefit = "csi"        // complemento solidário para idosos
+	BenefitPSI                   Benefit = "psi"        // prestação social para a inclusão (complemento)
+	BenefitDesemprego            Benefit = "desemprego" // prestações de desemprego
+	BenefitPensaoSocialInvalidez Benefit = "pensao_social_invalidez"
+	BenefitPensaoSocialVelhice   Benefit = "pensao_social_velhice"
+	BenefitPorta65               Benefit = "porta65"
+	BenefitApoioRenda            Benefit = "apoio_renda"
+)
+
+// coupleSize is the number of adults in a couple household.
+const coupleSize = 2
+
+// IsCouple reports whether the household has exactly two adults.
+func (h Household) IsCouple() bool { return len(h.Adults) == coupleSize }
+
+// Receives reports whether the household declared a benefit.
+func (h Household) Receives(b Benefit) bool {
+	for _, x := range h.CurrentBenefits {
+		if x == b {
+			return true
+		}
+	}
+	return false
+}
+
+// Energy describes the home's energy contracts.
+type Energy struct {
+	// ContractedPowerKVA is the electricity contracted power; nil if unknown.
+	ContractedPowerKVA *decimal.Decimal
+	HasNaturalGas      bool
+	// Optional average monthly bills, used to estimate discounts.
+	MonthlyElectricityBill *decimal.Decimal
+	MonthlyGasBill         *decimal.Decimal
 }
 
 // Person is one adult member of the household.
@@ -36,6 +90,7 @@ type Person struct {
 
 // Child is a dependent child in the household.
 type Child struct {
+	// Age in whole years.
 	Age int
 }
 
@@ -53,6 +108,16 @@ const (
 type Housing struct {
 	Tenure   Tenure
 	Purchase *Purchase
+	Rent     *Rent
+}
+
+// Rent describes a rental contract for the permanent home.
+type Rent struct {
+	Monthly decimal.Decimal
+	// ContractDate is when the contract was signed; nil if unknown.
+	ContractDate *time.Time
+	// Typology is the number of bedrooms (T0 = 0 … T5 = 5); nil if unknown.
+	Typology *int
 }
 
 // Purchase describes a planned acquisition of a home.
