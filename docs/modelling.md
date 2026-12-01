@@ -96,17 +96,38 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 
 ## Porta 65 Jovem
 
-- Subsidy = rate × min(rent, RMR) × 12. The rate depends on a points score
-  (Portaria 277-A/2010, Quadro V), which is published only as an image. We
-  therefore show the first-year range from the 3.º to the 1.º escalão (30–50 %)
-  and do not add the majorações.
-- The income limits apply to the *rendimento mensal corrigido*. We use gross
-  monthly income, an upper bound. With dependants the result is "need more
-  info" rather than "not eligible".
-- Typology: without dependants, larger than T2 is accepted only if the rent
-  fits the T2 RMR (FAQ 4). With dependants, Quadro III is not checked.
-- Porta 65+ (any age, income drop > 20 % or single parent) is not modelled
-  yet. Its support formula (DL 308/2007 art. 16.º-E) still needs to be read.
+- Subsidy = Quadro I % × min(rent, RMR) × 12. The escalão comes from the
+  Quadro V points (Portaria 238/2024/1):
+  - A: household equivalence (+0,25 per dependant of a single parent) × 30,
+    up to 90;
+  - B: rent × 90 / (RM × 60 %), up to 90;
+  - C: 30, 20 or 10 for RM below 2,5, below 3,5, or up to 4 × RMR;
+  - D: 30 if the rent is at most half the RMR, otherwise (1 − rent/RMR) × 60.
+- Quadro V uses "RMA" in criterion D. DL 308/2007 art. 3.º defines RMA and RMR
+  identically, so D uses the RMR.
+- RM uses last year's income, so the rule is evaluated at the current income
+  ± margin.
+- Income tests:
+  - RM ≤ 4 × RMR;
+  - rent ≤ 60 % of RM;
+  - RM corrected by the equivalence scale (1 / 0,7 / 0,25 / +0,25 for a
+    disability) ≤ 4 × RMMG.
+- Typology: Quadro III by household size, one more with a disability; a
+  larger typology is accepted if the rent fits the adequate typology's RMR.
+- Art. 13.º majorações (dependants, disability, single parent): the low end
+  applies them as ×(1 + m), the high end as + m points. Location majorações
+  (historic or interior areas) are not modelled.
+- Quadro I prints "2" for the 3.º escalão in months 13–24; it is kept as
+  published. Only the first-year column is used.
+
+## Porta 65+
+
+- Any age. Eligible with an income drop above 20 % (declared by the user)
+  or as a single-parent family.
+- Annual gross income ≤ the 6.º escalão (43 090 €), and RM ≤ 4 × RMR.
+- First year: rent − 35 % × gross monthly income, clamped to 50–200 €. Later
+  years use 40 % and 45 %; these are not modelled.
+- Not cumulative with Porta 65 Jovem: the total counts the larger.
 
 ## Garantia pública
 

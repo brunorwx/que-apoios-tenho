@@ -91,16 +91,17 @@
 		</fieldset>
 		<fieldset>
 			<legend>Crianças e jovens a cargo</legend>
-			{#each answers.childrenAges as _, i (i)}
+			{#each answers.children as c, i (i)}
 				<div class="row">
 					<label for="child-{i}">Idade da criança {i + 1} (anos)</label>
-					<input id="child-{i}" type="number" inputmode="numeric" min="0" max="30" value={answers.childrenAges[i] ?? ''} oninput={(e) => (answers.childrenAges[i] = num(e.currentTarget.value))} />
-					<button type="button" class="link" onclick={() => answers.childrenAges.splice(i, 1)}>Remover<span class="sr-only"> criança {i + 1}</span></button>
+					<input id="child-{i}" type="number" inputmode="numeric" min="0" max="30" value={c.age ?? ''} oninput={(e) => (c.age = num(e.currentTarget.value))} />
+					<button type="button" class="link" onclick={() => answers.children.splice(i, 1)}>Remover<span class="sr-only"> criança {i + 1}</span></button>
+					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> Tem incapacidade igual ou superior a 60 %</label>
 				</div>
 			{/each}
-			<button type="button" class="secondary" onclick={() => answers.childrenAges.push(null)}>Adicionar criança</button>
+			<button type="button" class="secondary" onclick={() => answers.children.push({ age: null, disability: false })}>Adicionar criança</button>
 		</fieldset>
-		{#if answers.adults.length === 1 && answers.childrenAges.length > 0}
+		{#if answers.adults.length === 1 && answers.children.length > 0}
 			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> Sou o único adulto responsável pelas crianças (família monoparental)</label>
 		{/if}
 	{:else if current === 'adultos'}
@@ -110,6 +111,7 @@
 				<label for="age-{i}">Idade a 31 de dezembro de {answers.year}</label>
 				<input id="age-{i}" type="number" inputmode="numeric" min="0" max="120" required value={a.age ?? ''} oninput={(e) => (a.age = num(e.currentTarget.value))} />
 				<label class="check"><input type="checkbox" bind:checked={a.irsDependent} /> É <Term term="dependente" /> na declaração de IRS dos pais</label>
+				<label class="check"><input type="checkbox" bind:checked={a.disability} /> Tem incapacidade igual ou superior a 60 %</label>
 			</fieldset>
 		{/each}
 	{:else if current === 'rendimentos'}
@@ -127,6 +129,7 @@
 		{/each}
 		<label for="prior">Opcional: rendimento bruto total do agregado em {answers.year - 1}, €</label>
 		<input id="prior" type="number" inputmode="decimal" min="0" value={answers.priorYearIncome ?? ''} oninput={(e) => (answers.priorYearIncome = num(e.currentTarget.value))} />
+		<label class="check"><input type="checkbox" bind:checked={answers.incomeDrop} /> O rendimento do agregado caiu mais de 20 % nos últimos meses</label>
 		<p class="help">O abono de família usa o rendimento do ano anterior; se não souber, estimamos com o deste ano.</p>
 	{:else if current === 'irsjovem'}
 		<p class="help">Para o IRS Jovem conta há quantos anos declara rendimentos de trabalho (A ou B) sem ser dependente.</p>
@@ -192,7 +195,7 @@
 		<dl class="review">
 			<dt>Concelho</dt><dd>{answers.municipality || '—'}</dd>
 			<dt>Adultos</dt><dd>{answers.adults.map((a) => `${a.age ?? '?'} anos`).join(', ')}</dd>
-			<dt>Crianças</dt><dd>{answers.childrenAges.length ? answers.childrenAges.map((a) => `${a ?? '?'} anos`).join(', ') : '—'}</dd>
+			<dt>Crianças</dt><dd>{answers.children.length ? answers.children.map((c) => `${c.age ?? '?'} anos`).join(', ') : '—'}</dd>
 			<dt>Rendimento anual do agregado</dt>
 			<dd>{answers.adults.reduce((s, a) => s + (a.incomeA ?? 0) + (a.incomeB ?? 0) + (a.incomePension ?? 0), 0).toLocaleString('pt-PT')} €</dd>
 			<dt>Habitação</dt>
@@ -262,6 +265,9 @@
 	}
 	.row label {
 		grid-column: 1 / -1;
+	}
+	.row label.wide {
+		margin-top: 0;
 	}
 	.help {
 		color: var(--muted);

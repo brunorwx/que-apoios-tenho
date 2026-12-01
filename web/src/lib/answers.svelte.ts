@@ -12,15 +12,24 @@ export interface AdultAnswers {
 	incomePension: number | null;
 	/** Years already declared with category A/B income (IRS Jovem); null = "não sei". */
 	priorYears: number | null;
+	/** Permanent disability of 60 % or more. */
+	disability: boolean;
+}
+
+export interface ChildAnswers {
+	age: number | null;
+	disability: boolean;
 }
 
 export interface Answers {
 	year: number;
 	municipality: string;
 	adults: AdultAnswers[];
-	childrenAges: (number | null)[];
+	children: ChildAnswers[];
 	singleParent: boolean;
 	priorYearIncome: number | null;
+	/** Household income fell more than 20 % in the last months (Porta 65+). */
+	incomeDrop: boolean;
 	tenure: Tenure;
 	rent: number | null;
 	rentContractDate: string;
@@ -36,7 +45,7 @@ export interface Answers {
 }
 
 function newAdult(i: number): AdultAnswers {
-	return { id: `a${i + 1}`, age: null, irsDependent: false, incomeA: null, incomeB: null, incomePension: null, priorYears: null };
+	return { id: `a${i + 1}`, age: null, irsDependent: false, incomeA: null, incomeB: null, incomePension: null, priorYears: null, disability: false };
 }
 
 function initial(): Answers {
@@ -44,9 +53,10 @@ function initial(): Answers {
 		year: 2026,
 		municipality: '',
 		adults: [newAdult(0)],
-		childrenAges: [],
+		children: [],
 		singleParent: false,
 		priorYearIncome: null,
+		incomeDrop: false,
 		tenure: '',
 		rent: null,
 		rentContractDate: '',
@@ -90,10 +100,14 @@ export function toHousehold(a: Answers) {
 			income_cat_a: money(ad.incomeA) ?? '0',
 			income_cat_b: money(ad.incomeB) ?? '0',
 			income_pension: money(ad.incomePension) ?? '0',
-			prior_years_with_ab_income: ad.priorYears ?? undefined
+			prior_years_with_ab_income: ad.priorYears ?? undefined,
+			disability_60: ad.disability || undefined
 		})),
-		children: a.childrenAges.filter((x): x is number => x != null).map((age) => ({ age })),
+		children: a.children
+			.filter((c) => c.age != null)
+			.map((c) => ({ age: c.age as number, disability_60: c.disability || undefined })),
 		prior_year_income: money(a.priorYearIncome),
+		income_drop_20: a.incomeDrop || undefined,
 		housing: {
 			tenure: a.tenure,
 			rent:
