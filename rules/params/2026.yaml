@@ -16,6 +16,20 @@ scalars:
     verified_on: 2026-12-01
     verification: official
 
+  irs.cat_a_social_security_rate:
+    # SOURCE: CIRS art. 25.º n.º 2 — when mandatory social-protection
+    # contributions exceed 8,54 × IAS, the category A deduction is their total.
+    # We assume the general regime employee rate; other regimes (e.g. CGA,
+    # ADSE) differ and are covered by the estimate margin.
+    value: "0.11"
+    unit: fraction of category A gross income (employee contribution)
+    valid_from: 2011-01-01
+    valid_to: 2026-12-31
+    source: "Código dos Regimes Contributivos (Lei n.º 110/2009), art. 53.º; CIRS art. 25.º n.º 2"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2009-34514575
+    verified_on: 2026-12-01
+    verification: official
+
   irs.cat_a_deduction_ias_factor:
     value: "8.54"
     unit: multiple of IAS

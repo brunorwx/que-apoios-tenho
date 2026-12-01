@@ -22,6 +22,7 @@ type IRSJovem struct{}
 const (
 	keyIRSRates           = "irs.general_rates"
 	keyIRSCatADedFactor   = "irs.cat_a_deduction_ias_factor"
+	keyIRSCatASSRate      = "irs.cat_a_social_security_rate"
 	keyIRSCatBCoef        = "irs.cat_b_coefficient_art151"
 	keyIRSMinimoFloor     = "irs.minimo_existencia_floor"
 	keyIRSMinimoFactor    = "irs.minimo_existencia_ias_factor"
@@ -203,7 +204,7 @@ func (r IRSJovem) estimate(person domain.Person, rate decimal.Decimal, p domain.
 	capEUR := ias.Mul(p.Dec(keyIRSJovemCapFactor))
 	exempt := domain.MinDec(r.exemptBase(person, p).Mul(rate), capEUR)
 
-	dedA := domain.MinDec(person.IncomeCatA, ias.Mul(p.Dec(keyIRSCatADedFactor)))
+	dedA := catADeduction(person.IncomeCatA, p)
 	taxable := person.IncomeCatA.Sub(dedA).Add(person.IncomeCatB.Mul(p.Dec(keyIRSCatBCoef)))
 	taxableAfter := domain.MaxDec(taxable.Sub(exempt), decimal.Zero)
 
@@ -215,6 +216,14 @@ func (r IRSJovem) estimate(person domain.Person, rate decimal.Decimal, p domain.
 	saving = domain.MaxDec(saving, decimal.Zero)
 	margin := p.Dec(keyEstimateMargin)
 	return domain.Range{Min: saving.Mul(decimal.NewFromInt(1).Sub(margin)), Max: saving}, abat.Sign() > 0
+}
+
+// catADeduction is the art. 25.º specific deduction: 8,54 × IAS up to the
+// gross income, or the employee's social-security contributions when higher
+// (n.º 2).
+func catADeduction(gross decimal.Decimal, p domain.Params) decimal.Decimal {
+	standard := domain.MinDec(gross, p.Dec(keyIAS).Mul(p.Dec(keyIRSCatADedFactor)))
+	return domain.MaxDec(standard, gross.Mul(p.Dec(keyIRSCatASSRate)))
 }
 
 // netIRS is the art. 68.º tax on a rendimento coletável, minus the general

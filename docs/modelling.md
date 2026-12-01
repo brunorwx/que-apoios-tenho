@@ -19,8 +19,13 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 
 - `saving = IRS(taxable) − IRS(taxable − exempt)` with the CIRS art. 68.º table,
   using the published average rate for the split (art. 68.º n.º 2).
-- Category A taxable income = gross − min(gross, 8,54 × IAS). Higher
-  social-security contributions (art. 25.º n.º 2) are not modelled.
+- Category A deduction (art. 25.º): min(gross, 8,54 × IAS), or the
+  employee's social-security contributions when higher (n.º 2). We assume
+  the general regime's 11 % (Lei 110/2009 art. 53.º), so this matters above
+  about 41 700 € of gross salary. Other regimes (CGA, ADSE) are covered by
+  the margin.
+- Category B (simplified regime) has no contributions deduction: the 0,75
+  coefficient already stands in for expenses.
 - Category B: simplified regime, coefficient 0,75 (art. 151.º professions);
   the exemption percentage is applied to the taxable category B income.
 - Pension income is ignored in the IRS Jovem calculation.

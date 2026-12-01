@@ -84,3 +84,24 @@ cases:
     household:
       adults: [{ age_on_31_dec: 25, income_cat_a: 20000 }]
     expect: { status: likely, min: "823", max: "1998", reasons: [years_unknown] }
+
+  # CIRS art. 25.º n.º 2: when the employee's contributions (11 %, Lei
+  # 110/2009 art. 53.º) exceed 8,54 × IAS = 4 587,09, they are the deduction.
+  # That happens above 4 587,0902 / 0,11 = 41 700,82 of gross salary.
+  - name: high salary, contributions replace the standard deduction
+    # dedução = 11 % × 60 000 = 6 600; taxable 53 400; exempt 29 542,15 → 23 857,85
+    # IRS(53 400) = 46 566 × 26,103 % + 6 834 × 44,6 % = 15 203,0870
+    # IRS(23 857,85) = 23 089 × 17,277 % + 768,85 × 30,6 % = 4 224,3546
+    # saving 10 978,7324; min × 0,9 = 9 880,86
+    household:
+      adults: [{ age_on_31_dec: 27, income_cat_a: 60000, prior_years_with_ab_income: 0 }]
+    expect: { status: eligible, min: "9880", max: "10979", reasons: [cap_reached] }
+
+  - name: 45 000, year 4, contributions 4 950 > 4 587,09
+    # taxable 40 050; exempt min(33 750, 29 542,15) → 10 507,85
+    # IRS(40 050) = 29 397 × 20,136 % + 10 653 × 34,6 % = 9 605,3179
+    # IRS(10 507,85) = 8 342 × 12,2 % + 2 165,85 × 15,2 % = 1 346,9332
+    # saving 8 258,3847; min × 0,9 = 7 432,55
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 45000, prior_years_with_ab_income: 3 }]
+    expect: { status: eligible, min: "7432", max: "8259" }

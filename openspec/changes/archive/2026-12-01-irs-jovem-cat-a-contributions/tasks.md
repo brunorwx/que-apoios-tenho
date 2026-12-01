@@ -1,0 +1,3 @@
+- [x] 1.1 Read CIRS art. 25.º and Lei 110/2009 art. 53.º (official texts); add the parameter
+- [x] 1.2 Category A deduction helper
+- [x] 1.3 Hand-computed goldens (60 000 year 1; 45 000 year 4); existing goldens and the monotonic property still hold
