@@ -1,0 +1,115 @@
+# Golden cases for Porta 65+ (DL 308/2007 art. 16.º-A to 16.º-E), 2026.
+# Hand-computed. RM = gross annual income / 12 (categories A and B gross).
+# Monthly = rent − 35 % × RM, clamped to [50, 200] when positive.
+# Limits: annual ≤ 43 090 €; RM ≤ 4 × RMR (IHRU 2026 table).
+rule: porta65_mais
+year: 2026
+cases:
+  - name: single parent in Lisboa T2, capped at 200 €
+    # RM 1 500 → 900 − 525 = 375 → 200 → 2 400
+    household:
+      municipality: Lisboa
+      single_parent: true
+      adults: [{ age_on_31_dec: 40, income_cat_a: 18000 }]
+      children: [{ age: 9 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 2 } }
+    expect: { status: likely, min: "2400.00", max: "2400.00", reasons: [qualifying_situation, support_formula] }
+
+  - name: couple after an income drop
+    # RM 20 000 / 12 = 1 666,67 → 700 − 583,33 = 116,67 → 1 400
+    household:
+      municipality: Porto
+      income_drop_20: true
+      adults: [{ age_on_31_dec: 45, income_cat_a: 12000 }, { age_on_31_dec: 44, income_cat_a: 8000 }]
+      housing: { tenure: renting, rent: { monthly: 700, typology: 1 } }
+    expect: { status: likely, min: "1400.00", max: "1400.00" }
+
+  - name: minimum of 50 € per month
+    # RM 1 500 → 550 − 525 = 25 → 50 → 600
+    household:
+      municipality: Porto
+      single_parent: true
+      adults: [{ age_on_31_dec: 38, income_cat_a: 18000 }]
+      children: [{ age: 5 }]
+      housing: { tenure: renting, rent: { monthly: 550, typology: 1 } }
+    expect: { status: likely, min: "600.00", max: "600.00" }
+
+  - name: rent below 35 % of income
+    household:
+      municipality: Porto
+      single_parent: true
+      adults: [{ age_on_31_dec: 38, income_cat_a: 18000 }]
+      children: [{ age: 5 }]
+      housing: { tenure: renting, rent: { monthly: 500, typology: 1 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [effort_below_threshold] }
+
+  - name: no income drop and not single parent
+    household:
+      municipality: Porto
+      adults: [{ age_on_31_dec: 40, income_cat_a: 18000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_qualifying_situation] }
+
+  - name: income above the 6.º escalão
+    household:
+      municipality: Lisboa
+      single_parent: true
+      adults: [{ age_on_31_dec: 40, income_cat_a: 45000 }]
+      children: [{ age: 9 }]
+      housing: { tenure: renting, rent: { monthly: 1500, typology: 2 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_limit] }
+
+  - name: income above 4 × renda máxima admitida
+    # Vouzela T0 RMR 399 → 1 596 < RM 1 666,67
+    household:
+      municipality: Vouzela
+      single_parent: true
+      adults: [{ age_on_31_dec: 40, income_cat_a: 20000 }]
+      children: [{ age: 9 }]
+      housing: { tenure: renting, rent: { monthly: 700, typology: 0 } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_rmr_limit] }
+
+  - name: missing typology
+    household:
+      municipality: Porto
+      single_parent: true
+      adults: [{ age_on_31_dec: 40, income_cat_a: 18000 }]
+      children: [{ age: 9 }]
+      housing: { tenure: renting, rent: { monthly: 700 } }
+    expect: { status: need_more_info, min: "0", max: "0", reasons: [missing_location] }
+
+  - name: owner does not apply
+    household:
+      single_parent: true
+      adults: [{ age_on_31_dec: 40, income_cat_a: 18000 }]
+      children: [{ age: 9 }]
+      housing: { tenure: owner }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [not_renting] }
+
+  - name: any age (50)
+    # RM 1 250 → 800 − 437,50 = 362,50 → 200 → 2 400
+    household:
+      municipality: Porto
+      single_parent: true
+      adults: [{ age_on_31_dec: 50, income_cat_a: 15000 }]
+      children: [{ age: 14 }]
+      housing: { tenure: renting, rent: { monthly: 800, typology: 2 } }
+    expect: { status: likely, min: "2400.00", max: "2400.00" }
+
+  - name: income dropped to zero
+    # RM 0 → 400 → 200 → 2 400
+    household:
+      municipality: Lisboa
+      income_drop_20: true
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: renting, rent: { monthly: 400, typology: 1 } }
+    expect: { status: likely, min: "2400.00", max: "2400.00" }
+
+  - name: category B counts gross
+    # RM 24 000 / 12 = 2 000 → 800 − 700 = 100 → 1 200
+    household:
+      municipality: Lisboa
+      income_drop_20: true
+      adults: [{ age_on_31_dec: 30, income_cat_b: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 800, typology: 1 } }
+    expect: { status: likely, min: "1200.00", max: "1200.00" }

@@ -527,7 +527,7 @@ scalars:
 
   porta65.income_rmmg_factor:
     value: "4"
-    unit: multiple of RMMG (rendimento mensal corrigido)
+    unit: multiple of RMMG, applied to the corrected monthly income (DL 308/2007 art. 7.º n.º 1 f))
     valid_from: 2026-01-01
     valid_to: 2026-12-31
     source: Porta 65 Jovem, FAQ 9
@@ -537,7 +537,7 @@ scalars:
 
   porta65.income_rmr_factor:
     value: "4"
-    unit: multiple of the RMR
+    unit: multiple of the RMR, applied to the gross monthly income (DL 308/2007 art. 7.º n.º 1 d))
     valid_from: 2026-01-01
     valid_to: 2026-12-31
     source: Porta 65 Jovem, FAQ 9
@@ -571,16 +571,6 @@ scalars:
     valid_from: 2026-01-01
     valid_to: 2026-12-31
     source: Porta 65 Jovem, FAQ 14
-    source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
-    verified_on: 2026-12-01
-    verification: official
-
-  porta65.max_typology_no_dependents:
-    value: "2"
-    unit: bedrooms (T2) for one or two young people without dependents
-    valid_from: 2026-01-01
-    valid_to: 2026-12-31
-    source: Porta 65 Jovem, FAQ 4 (Quadro III da Portaria 277-A/2010)
     source_url: https://www.portaldahabitacao.pt/web/guest/perguntas-frequentes-porta65jovem
     verified_on: 2026-12-01
     verification: official
@@ -632,6 +622,56 @@ scalars:
     valid_to: 2026-12-31
     source: Decreto-Lei n.º 44/2024, art. 2.º b) + CIRS art. 68.º
     source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.income_limit:
+    value: "43090"
+    unit: "EUR/year (upper limit of the 6.º escalão, CIRS art. 68.º, 2026)"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-D n.º 1 f) + CIRS art. 68.º"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.effort_rate_first_year:
+    value: "0.35"
+    unit: "fraction of the gross monthly income (months 1–12)"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-E n.º 3 a)"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.min_monthly:
+    value: "50"
+    unit: "EUR/month"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-E n.º 4"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.max_monthly:
+    value: "200"
+    unit: "EUR/month"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-E n.º 4"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.income_rmr_factor:
+    value: "4"
+    unit: "multiple of the renda máxima admitida"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-D n.º 1 e)"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
     verified_on: 2026-12-01
     verification: official
 
@@ -784,9 +824,9 @@ lookups:
       "4": ["39.28", "55.70"]
 
   porta65.support_rates:
-    # SOURCE: the official image shows "2" for 3.º escalão / 13–24 months; read
-    # as 20 (the pattern is 10-point steps). Escalão depends on the candidacy's
-    # points (Quadro V, not published as text), so we show the 3.º–1.º range.
+    # SOURCE: Portaria 238/2024/1 (DR text) prints "2" for 3.º escalão / 13–24
+    # months; kept as published (likely a typo for 20). Only the first-year
+    # column is used by the estimate.
     unit: fraction of min(rent, RMR) by escalão (1.º, 2.º, 3.º) and support period
     valid_from: 2024-09-01
     valid_to: 2026-12-31
@@ -798,4 +838,64 @@ lookups:
     rows:
       "1": ["0.50", "0.35", "0.25"]
       "2": ["0.40", "0.30", "0.20"]
-      "3": ["0.30", "0.20", "0.10"]
+      "3": ["0.30", "0.02", "0.10"]
+
+  porta65.equivalence_scale:
+    unit: weights (first adult, each other adult, each dependent, each person with disability ≥ 60 %, each dependent of a single parent)
+    valid_from: 2024-09-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 5.º n.º 3 (rendimento corrigido) and Portaria 277-A/2010 Quadro V, critério A (redação Portaria 238/2024/1)"
+    source_url: https://diariodarepublica.pt/dr/detalhe/portaria/238-2024-889634026
+    verified_on: 2026-12-01
+    verification: official
+    columns: [first_adult, other_adult, dependent, disability, monoparental_dependent]
+    rows:
+      weights: ["1", "0.7", "0.25", "0.25", "0.25"]
+
+  porta65.points:
+    unit: "Quadro V scoring parameters"
+    valid_from: 2024-09-01
+    valid_to: 2026-12-31
+    source: "Portaria 277-A/2010 Quadro V, mapa de pontuação (redação Portaria 238/2024/1)"
+    source_url: https://diariodarepublica.pt/dr/detalhe/portaria/238-2024-889634026
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      # A: A ≥ cap → max points; otherwise A × per_unit
+      A: ["3", "90", "30"]
+      # B: (TER / TEM) × max, capped at max; TEM = porta65.max_effort_rate
+      B: ["90"]
+      # C: income < 2,5 / < 3,5 / ≤ 4 × RMA → 30 / 20 / 10 points
+      C_LIMITS: ["2.5", "3.5", "4"]
+      C_POINTS: ["30", "20", "10"]
+      # D: rent/RMR ≤ half → max; above → (1 − rent/RMR) × max × slope
+      D: ["0.5", "30", "2"]
+      # Quadro I: 1.º escalão ≥ 120 points, 2.º ≥ 90, 3.º below
+      ESCALOES: ["120", "90"]
+
+  porta65.majoracoes:
+    # SOURCE: DL 308/2007 art. 13.º n.º 2 — "a percentagem … pode ser acrescida
+    # na percentagem de 15 %": read either as ×1,15 (low end) or +15 points
+    # (high end) of the estimate range.
+    unit: "increase of the support percentage (base, extra if single parent)"
+    valid_from: 2017-11-27
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 13.º n.º 2"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+    columns: [increase, monoparental_extra]
+    rows:
+      one_dependent_or_disability: ["0.15", "0.10"]
+      two_or_more_dependents: ["0.20", "0.05"]
+
+  porta65.typology_by_persons:
+    unit: "adequate typology (T-number) for households of 1, 2, 3, 4, 5, 6+ persons"
+    valid_from: 2024-09-01
+    valid_to: 2026-12-31
+    source: "Portaria 277-A/2010 Quadro III; DL 308/2007 art. 7.º n.os 4–5"
+    source_url: https://diariodarepublica.pt/dr/detalhe/portaria/238-2024-889634026
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      max: ["2", "2", "3", "4", "5", "6"]

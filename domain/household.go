@@ -26,6 +26,25 @@ type Household struct {
 	PriorYearIncome *decimal.Decimal
 	// CurrentBenefits lists supports someone in the household already receives.
 	CurrentBenefits []Benefit
+	// IncomeDrop20 is true when household income fell more than 20 % against
+	// the previous 3 months or the same period last year (Porta 65+).
+	IncomeDrop20 bool
+}
+
+// DisabledCount counts members with a disability of 60 % or more.
+func (h Household) DisabledCount() int {
+	n := 0
+	for _, a := range h.Adults {
+		if a.Disability60 {
+			n++
+		}
+	}
+	for _, c := range h.Children {
+		if c.Disability60 {
+			n++
+		}
+	}
+	return n
 }
 
 // Benefit identifies a social benefit the household may already receive.
@@ -86,12 +105,16 @@ type Person struct {
 	// category A/B income while NOT a dependent (IRS Jovem counting).
 	// nil means "unknown".
 	PriorYearsWithABIncome *int
+	// Disability60 is a permanent disability of 60 % or more.
+	Disability60 bool
 }
 
 // Child is a dependent child in the household.
 type Child struct {
 	// Age in whole years.
 	Age int
+	// Disability60 is a permanent disability of 60 % or more.
+	Disability60 bool
 }
 
 // Tenure is the household's housing situation.

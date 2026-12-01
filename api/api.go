@@ -43,6 +43,8 @@ type HouseholdInput struct {
 	PriorYearIncome *decimal.Decimal `json:"prior_year_income,omitempty" yaml:"prior_year_income,omitempty"`
 	// CurrentBenefits lists benefits already received (see domain.Benefit).
 	CurrentBenefits []string `json:"current_benefits,omitempty" yaml:"current_benefits,omitempty"`
+	// IncomeDrop20: household income fell more than 20 % recently.
+	IncomeDrop20 bool `json:"income_drop_20,omitempty" yaml:"income_drop_20,omitempty"`
 }
 
 // EnergyInput describes energy contracts.
@@ -78,11 +80,13 @@ type PersonInput struct {
 	IncomeCatB             decimal.Decimal `json:"income_cat_b" yaml:"income_cat_b"`
 	IncomePension          decimal.Decimal `json:"income_pension" yaml:"income_pension"`
 	PriorYearsWithABIncome *int            `json:"prior_years_with_ab_income,omitempty" yaml:"prior_years_with_ab_income,omitempty"`
+	Disability60           bool            `json:"disability_60,omitempty" yaml:"disability_60,omitempty"`
 }
 
 // ChildInput is one child.
 type ChildInput struct {
-	Age int `json:"age" yaml:"age"`
+	Age          int  `json:"age" yaml:"age"`
+	Disability60 bool `json:"disability_60,omitempty" yaml:"disability_60,omitempty"`
 }
 
 // HousingInput describes the home.
@@ -196,6 +200,7 @@ func (in HouseholdInput) ToDomain() domain.Household {
 			MonthlyGasBill:         in.Energy.MonthlyGasBill,
 		},
 		PriorYearIncome: in.PriorYearIncome,
+		IncomeDrop20:    in.IncomeDrop20,
 	}
 	for _, b := range in.CurrentBenefits {
 		h.CurrentBenefits = append(h.CurrentBenefits, domain.Benefit(b))
@@ -220,10 +225,11 @@ func (in HouseholdInput) ToDomain() domain.Household {
 			IncomeCatB:             a.IncomeCatB,
 			IncomePension:          a.IncomePension,
 			PriorYearsWithABIncome: a.PriorYearsWithABIncome,
+			Disability60:           a.Disability60,
 		})
 	}
 	for _, c := range in.Children {
-		h.Children = append(h.Children, domain.Child{Age: c.Age})
+		h.Children = append(h.Children, domain.Child{Age: c.Age, Disability60: c.Disability60})
 	}
 	if p := in.Housing.Purchase; p != nil {
 		h.Housing.Purchase = &domain.Purchase{
@@ -274,9 +280,11 @@ func Evaluate(in HouseholdInput, set *params.Set) (Response, error) {
 }
 
 // contributions returns what each result adds to the totals, after known
-// interactions between supports. The apoio extraordinário à renda is reduced
-// by other IHRU rent supports (IHRU guide, "Outras questões"), so when Porta
-// 65 Jovem is also estimated, only the remainder of the apoio counts.
+// interactions between supports:
+//   - Porta 65 Jovem and Porta 65+ cannot be combined (Portaria 277-A/2010
+//     art. 6.º n.º 5): only the larger one counts.
+//   - The apoio extraordinário à renda is reduced by other IHRU rent supports
+//     (IHRU guide), so only its remainder counts.
 func contributions(results []domain.Result) ([]domain.Range, []string) {
 	out := make([]domain.Range, len(results))
 	idx := map[string]int{}
@@ -284,19 +292,39 @@ func contributions(results []domain.Result) ([]domain.Range, []string) {
 		out[i] = r.AnnualEUR
 		idx[r.RuleID] = i
 	}
-	ar, okAR := idx["apoio_renda"]
-	p65, okP65 := idx["porta65_jovem"]
-	positive := func(i int) bool {
+	positive := func(id string) (int, bool) {
+		i, ok := idx[id]
+		if !ok {
+			return 0, false
+		}
 		s := results[i].Status
-		return s == domain.StatusEligible || s == domain.StatusLikely
+		return i, s == domain.StatusEligible || s == domain.StatusLikely
 	}
-	if okAR && okP65 && positive(ar) && positive(p65) {
-		a, p := results[ar].AnnualEUR, results[p65].AnnualEUR
+	var notes []string
+	ihru := -1
+	j, okJ := positive("porta65_jovem")
+	m, okM := positive("porta65_mais")
+	switch {
+	case okJ && okM:
+		other := m
+		ihru = j
+		if out[m].Max.GreaterThan(out[j].Max) {
+			ihru, other = m, j
+		}
+		out[other] = domain.Range{Min: decimal.Zero, Max: decimal.Zero}
+		notes = append(notes, "O Porta 65 Jovem e o Porta 65+ não se acumulam; o total conta só o de maior valor.")
+	case okJ:
+		ihru = j
+	case okM:
+		ihru = m
+	}
+	if ar, ok := positive("apoio_renda"); ok && ihru >= 0 {
+		a, p := out[ar], out[ihru]
 		out[ar] = domain.Range{
 			Min: domain.MaxDec(decimal.Zero, a.Min.Sub(p.Max)),
 			Max: domain.MaxDec(decimal.Zero, a.Max.Sub(p.Min)),
 		}
-		return out, []string{"Se receber o Porta 65 Jovem, o apoio extraordinário à renda é reduzido nesse valor; o total já tem isso em conta."}
+		notes = append(notes, "Se receber o Porta 65, o apoio extraordinário à renda é reduzido nesse valor; o total já tem isso em conta.")
 	}
-	return out, nil
+	return out, notes
 }

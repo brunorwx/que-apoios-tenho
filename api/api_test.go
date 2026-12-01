@@ -131,3 +131,46 @@ func TestTotalsDeductPorta65FromApoioRenda(t *testing.T) {
 		t.Errorf("total %+v, want %+v", resp.TotalAnnual, want)
 	}
 }
+
+func TestTotalsPorta65JovemAndMaisNotCumulative(t *testing.T) {
+	typ := 2
+	in := HouseholdInput{
+		Municipality: "Lisboa",
+		SingleParent: true,
+		Adults:       []PersonInput{{AgeOn31Dec: 30, IncomeCatA: decimal.NewFromInt(18000)}},
+		Children:     []ChildInput{{Age: 9}},
+		Housing: HousingInput{Tenure: "renting", Rent: &RentInput{
+			Monthly: decimal.NewFromInt(900), ContractDate: "2024-01-01", Typology: &typ,
+		}},
+	}
+	resp, err := Evaluate(in, params.MustDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]domain.Range{}
+	for _, r := range resp.Results {
+		byID[r.RuleID] = r.AnnualEUR
+	}
+	j, m := byID["porta65_jovem"], byID["porta65_mais"]
+	if j.Max.IsZero() || m.Max.IsZero() {
+		t.Fatalf("expected both Porta 65 results: %+v %+v", j, m)
+	}
+	// Sum of every positive annual result, minus the smaller Porta 65.
+	want := domain.Range{Min: decimal.Zero, Max: decimal.Zero}
+	for _, r := range resp.Results {
+		if (r.Status == domain.StatusEligible || r.Status == domain.StatusLikely) && r.Period == domain.PeriodAnnual {
+			want = want.Add(r.AnnualEUR)
+		}
+	}
+	smaller := m
+	if m.Max.GreaterThan(j.Max) {
+		smaller = j
+	}
+	want = domain.Range{Min: want.Min.Sub(smaller.Min), Max: want.Max.Sub(smaller.Max)}
+	if !resp.TotalAnnual.Max.Equal(want.Max) {
+		t.Errorf("total max %s, want %s (j %+v, m %+v)", resp.TotalAnnual.Max, want.Max, j, m)
+	}
+	if len(resp.TotalNotes) == 0 {
+		t.Error("expected a note about non-cumulative supports")
+	}
+}

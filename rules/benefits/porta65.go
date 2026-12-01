@@ -2,43 +2,96 @@ package benefits
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/shopspring/decimal"
 
 	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
-// Porta 65 Jovem — DL 308/2007 and Portaria 277-A/2010 (IHRU, apply).
+// Porta 65 Jovem — DL 308/2007 and Portaria 277-A/2010 as amended by Portaria
+// 238/2024/1 (IHRU, apply).
 //
 // Young people aged 18–35 (in a couple, one may be up to 37) renting their
-// permanent home. Monthly subsidy = percentage (by points escalão and support
-// year) × min(rent, RMR for the municipality and typology). Limits: corrected
-// monthly income ≤ 4 × RMMG and ≤ 4 × RMR; rent ≤ 60 % of gross monthly income.
-// The escalão comes from a points table not published as text, so the
-// estimate spans the 3.º–1.º escalão for the first year; approval is also
-// subject to the yearly budget, hence "likely".
+// permanent home. Requirements (art. 7.º): gross monthly income (RM) ≤ 4 × RMR;
+// rent ≤ 60 % of RM; RM corrected by the adult-equivalent scale (art. 5.º
+// n.º 3) ≤ 4 × RMMG; typology adequate to the household (Quadro III) unless the
+// rent fits the adequate typology's RMR.
+//
+// Monthly subsidy = Quadro I percentage × min(rent, RMR). The percentage comes
+// from the escalão given by the Quadro V points (A household + B effort + C
+// income + D rent proportionality). Art. 13.º majorações for dependents or
+// disability (and single parents) are applied both multiplicatively (low end)
+// and additively (high end) because the text is ambiguous. Location
+// majorations are not modelled. RM uses last year's income, so the current
+// income ± margin is a proxy.
 type Porta65Jovem struct{}
 
 const (
-	keyP65MinAge        = "porta65.min_age"
-	keyP65MaxAge        = "porta65.max_age"
-	keyP65CoupleMaxAge  = "porta65.couple_max_age"
-	keyP65RMMGFactor    = "porta65.income_rmmg_factor"
-	keyP65RMRFactor     = "porta65.income_rmr_factor"
-	keyP65MaxEffort     = "porta65.max_effort_rate"
-	keyP65CatBFactor    = "porta65.cat_b_factor"
-	keyP65IncomeMonths  = "porta65.income_months"
-	keyP65MaxTypologyND = "porta65.max_typology_no_dependents"
-	keyP65RMR           = "porta65.rmr"
-	keyP65Rates         = "porta65.support_rates"
+	keyP65MinAge       = "porta65.min_age"
+	keyP65MaxAge       = "porta65.max_age"
+	keyP65CoupleMaxAge = "porta65.couple_max_age"
+	keyP65RMMGFactor   = "porta65.income_rmmg_factor"
+	keyP65RMRFactor    = "porta65.income_rmr_factor"
+	keyP65MaxEffort    = "porta65.max_effort_rate"
+	keyP65CatBFactor   = "porta65.cat_b_factor"
+	keyP65IncomeMonths = "porta65.income_months"
+	keyP65RMR          = "porta65.rmr"
+	keyP65Rates        = "porta65.support_rates"
+	keyP65Equivalence  = "porta65.equivalence_scale"
+	keyP65Points       = "porta65.points"
+	keyP65Majoracoes   = "porta65.majoracoes"
+	keyP65Typology     = "porta65.typology_by_persons"
+
+	p65EquivRow  = "weights"
+	p65TypRow    = "max"
+	p65MajOneRow = "one_dependent_or_disability"
+	p65MajTwoRow = "two_or_more_dependents"
 )
 
-// p65FirstYearCol is the porta65.support_rates column for months 1–12.
+// Column indexes of the Porta 65 lookups.
+const (
+	eqFirstAdult = iota
+	eqOtherAdult
+	eqDependent
+	eqDisability
+	eqMonoDependent
+)
+
+const (
+	ptCap = iota
+	ptMax
+	ptPerUnit
+)
+
+const (
+	dHalf = iota
+	dMax
+	dSlope
+)
+
+const (
+	majIncrease = iota
+	majMonoExtra
+)
+
 const p65FirstYearCol = 0
 
 func (Porta65Jovem) ID() string            { return "porta65_jovem" }
 func (Porta65Jovem) Agency() domain.Agency { return domain.AgencyIHRU }
 func (Porta65Jovem) Mode() domain.Mode     { return domain.ModeApply }
+
+// p65Outcome is the evaluation at one income level.
+type p65Outcome struct {
+	ok              bool
+	reason          domain.Reason
+	nearMiss        *domain.NearMiss
+	points          decimal.Decimal
+	escalao         int
+	pct             decimal.Decimal // base Quadro I percentage
+	pctLow, pctHigh decimal.Decimal // with majorações (×, +)
+	base            decimal.Decimal // min(rent, RMR)
+}
 
 func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	res := domain.Result{
@@ -54,7 +107,7 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 			Label: "Candidatar-se no Portal da Habitação (Porta 65 Jovem)",
 			URL:   "https://www.portaldahabitacao.pt/web/guest/porta-65-jovem",
 		},
-		SourceRefs: []domain.Source{p.Source(keyP65Rates), p.Source(keyP65RMR), p.Source(keyP65MaxAge), p.Source(keyP65RMMGFactor)},
+		SourceRefs: []domain.Source{p.Source(keyP65Points), p.Source(keyP65Rates), p.Source(keyP65RMR), p.Source(keyP65Equivalence)},
 	}
 	rent := h.Housing.Rent
 	if h.Housing.Tenure != domain.TenureRenting || rent == nil || rent.Monthly.Sign() <= 0 {
@@ -76,72 +129,76 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 		res.Reasons = []domain.Reason{{Code: "unknown_municipality", Text: fmt.Sprintf("Não encontrámos a renda máxima de referência para %q, T%d.", h.Municipality, *rent.Typology), Ref: keyP65RMR}}
 		return res
 	}
-
-	monthlyIncome := r.monthlyIncome(h, p)
-	incomeLimit := domain.MinDec(p.Dec(keyRMMG).Mul(p.Dec(keyP65RMMGFactor)), rmr.Mul(p.Dec(keyP65RMRFactor)))
-	maxRent := monthlyIncome.Mul(p.Dec(keyP65MaxEffort))
-
-	if monthlyIncome.GreaterThan(incomeLimit) {
-		res.Reasons = append(res.Reasons, domain.Reason{
-			Code: "income_above_limit",
-			Text: fmt.Sprintf("O rendimento mensal do agregado (cerca de %s) é superior ao limite de %s (o menor entre %s × salário mínimo e %s × a renda máxima de referência).", domain.FormatEUR(monthlyIncome), domain.FormatEUR(incomeLimit), p.Dec(keyP65RMMGFactor), p.Dec(keyP65RMRFactor)),
-			Ref:  keyP65RMMGFactor,
-		})
-		if len(h.Children) > 0 {
-			res.Status = domain.StatusNeedMoreInfo
-			res.Reasons = append(res.Reasons, domain.Reason{
-				Code: "corrected_income_may_be_lower",
-				Text: "O limite aplica-se ao rendimento mensal corrigido, que desconta dependentes; confirme no simulador do Portal da Habitação.",
-			})
-		}
-		if withinNearMiss(monthlyIncome, incomeLimit, p) {
-			res.NearMiss = &domain.NearMiss{
-				Code:      "income_near_limit",
-				Text:      fmt.Sprintf("Com um rendimento mensal até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(incomeLimit)),
-				Threshold: &incomeLimit,
-			}
-		}
+	if reason, ok := r.typologyOK(h, rent, p); !ok {
+		res.Reasons = []domain.Reason{reason}
 		return res
 	}
-	if rent.Monthly.GreaterThan(maxRent) {
-		res.Reasons = append(res.Reasons, domain.Reason{
-			Code: "rent_above_effort_limit",
-			Text: fmt.Sprintf("A renda (%s) é superior a %s do rendimento mensal bruto (%s).", domain.FormatEUR(rent.Monthly), domain.FormatPct(p.Dec(keyP65MaxEffort)), domain.FormatEUR(maxRent)),
-			Ref:  keyP65MaxEffort,
-		})
+
+	income := householdIncome(h, p.Dec(keyP65CatBFactor))
+	low, high := incomeBand(income, true, p) // RM uses last year's income
+	outcomes := []p65Outcome{
+		r.evaluateAt(h, rent.Monthly, rmr, low, p),
+		r.evaluateAt(h, rent.Monthly, rmr, high, p),
+	}
+	mid := r.evaluateAt(h, rent.Monthly, rmr, income, p)
+
+	if !outcomes[0].ok && !outcomes[1].ok {
+		res.Reasons = []domain.Reason{mid.reason}
+		res.NearMiss = mid.nearMiss
 		return res
 	}
-	if maxT := p.Int(keyP65MaxTypologyND); len(h.Children) == 0 && *rent.Typology > maxT {
-		if rmrMax, ok := lookupCol(p, keyP65RMR, h.Municipality, maxT); ok && rent.Monthly.GreaterThan(rmrMax) {
-			res.Reasons = append(res.Reasons, domain.Reason{
-				Code: "typology_too_large",
-				Text: fmt.Sprintf("Sem dependentes, a tipologia adequada vai até T%d; uma casa maior só é aceite se a renda não passar %s.", maxT, domain.FormatEUR(rmrMax)),
-				Ref:  keyP65MaxTypologyND,
-			})
-			return res
+
+	lo, hi := decimal.Zero, decimal.Zero
+	anyFail := false
+	for i, o := range outcomes {
+		if !o.ok {
+			anyFail = true
+			continue
+		}
+		vLo, vHi := annual(o.base.Mul(o.pctLow), p), annual(o.base.Mul(o.pctHigh), p)
+		if i == 0 || lo.IsZero() || vLo.LessThan(lo) {
+			lo = vLo
+		}
+		if vHi.GreaterThan(hi) {
+			hi = vHi
 		}
 	}
-
-	base := domain.MinDec(rent.Monthly, rmr)
-	worst, best := columnRange(p, keyP65Rates, p65FirstYearCol)
-	res.AnnualEUR = domain.Range{Min: annual(base.Mul(worst), p), Max: annual(base.Mul(best), p)}.Cents()
+	if anyFail {
+		lo = decimal.Zero
+	}
+	res.AnnualEUR = domain.Range{Min: lo, Max: hi}.Cents()
 	res.Status = domain.StatusLikely
+
+	shown := mid
+	if !shown.ok {
+		shown = outcomes[0]
+		if !shown.ok {
+			shown = outcomes[1]
+		}
+	}
 	res.Reasons = append(res.Reasons,
 		domain.Reason{
 			Code: "rmr",
-			Text: fmt.Sprintf("Renda máxima de referência para T%d em %s: %s; o apoio incide sobre %s.", *rent.Typology, h.Municipality, domain.FormatEUR(rmr), domain.FormatEUR(base)),
+			Text: fmt.Sprintf("Renda máxima de referência para T%d em %s: %s; o apoio incide sobre %s.", *rent.Typology, h.Municipality, domain.FormatEUR(rmr), domain.FormatEUR(shown.base)),
 			Ref:  keyP65RMR,
 		},
 		domain.Reason{
-			Code: "support_rate_range",
-			Text: fmt.Sprintf("No 1.º ano o apoio é de %s a %s da renda, conforme a pontuação da candidatura; desce nos anos seguintes.", domain.FormatPct(worst), domain.FormatPct(best)),
-			Ref:  keyP65Rates,
-		},
-		domain.Reason{
-			Code: "competitive",
-			Text: "As candidaturas são pontuadas e aprovadas até ao limite do orçamento; pode haver majorações (dependentes, monoparentalidade, zonas históricas ou do interior).",
+			Code: "points",
+			Text: fmt.Sprintf("Pontuação estimada da candidatura: %s pontos → %d.º escalão, %s da renda no 1.º ano (desce nos anos seguintes).", shown.points.Round(0).String(), shown.escalao, domain.FormatPct(shown.pct)),
+			Ref:  keyP65Points,
 		},
 	)
+	if !shown.pctHigh.Equal(shown.pct) {
+		res.Reasons = append(res.Reasons, domain.Reason{
+			Code: "majoracao",
+			Text: "Tem majoração por dependentes ou deficiência (e monoparentalidade, se for o caso) sobre a percentagem do apoio.",
+			Ref:  keyP65Majoracoes,
+		})
+	}
+	res.Reasons = append(res.Reasons, domain.Reason{
+		Code: "competitive",
+		Text: "As candidaturas são aprovadas por pontuação até ao limite do orçamento. Zonas históricas ou do interior podem ter um acréscimo que aqui não contamos.",
+	})
 	if h.Receives(domain.BenefitApoioRenda) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "not_cumulative",
@@ -149,6 +206,167 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 		})
 	}
 	return res
+}
+
+// evaluateAt checks the income-dependent requirements and scores the
+// candidacy for one annual household income.
+func (r Porta65Jovem) evaluateAt(h domain.Household, rent, rmr, annualIncome decimal.Decimal, p domain.Params) p65Outcome {
+	rm := annualIncome.Div(p.Dec(keyP65IncomeMonths))
+	equiv := r.equivalence(h, p)
+	rmc := rm.Div(equiv)
+	rmmgLimit := p.Dec(keyRMMG).Mul(p.Dec(keyP65RMMGFactor))
+	rmrLimit := rmr.Mul(p.Dec(keyP65RMRFactor))
+	maxEffort := p.Dec(keyP65MaxEffort)
+
+	switch {
+	case rm.GreaterThan(rmrLimit):
+		o := p65Outcome{reason: domain.Reason{
+			Code: "income_above_rmr_limit",
+			Text: fmt.Sprintf("O rendimento mensal do agregado (cerca de %s) é superior a %s × a renda máxima de referência (%s).", domain.FormatEUR(rm), p.Dec(keyP65RMRFactor), domain.FormatEUR(rmrLimit)),
+			Ref:  keyP65RMRFactor,
+		}}
+		if withinNearMiss(rm, rmrLimit, p) {
+			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: fmt.Sprintf("Com um rendimento mensal até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(rmrLimit)), Threshold: &rmrLimit}
+		}
+		return o
+	case rmc.GreaterThan(rmmgLimit):
+		o := p65Outcome{reason: domain.Reason{
+			Code: "income_above_limit",
+			Text: fmt.Sprintf("O rendimento mensal corrigido (cerca de %s, a dividir por %s pessoas-equivalentes) é superior a %s × o salário mínimo (%s).", domain.FormatEUR(rmc), equiv.String(), p.Dec(keyP65RMMGFactor), domain.FormatEUR(rmmgLimit)),
+			Ref:  keyP65RMMGFactor,
+		}}
+		if withinNearMiss(rmc, rmmgLimit, p) {
+			t := rmmgLimit.Mul(equiv)
+			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: fmt.Sprintf("Com um rendimento mensal do agregado até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(t)), Threshold: &t}
+		}
+		return o
+	case rm.IsZero() || rent.Div(rm).GreaterThan(maxEffort):
+		return p65Outcome{reason: domain.Reason{
+			Code: "rent_above_effort_limit",
+			Text: fmt.Sprintf("A renda (%s) é superior a %s do rendimento mensal bruto (%s).", domain.FormatEUR(rent), domain.FormatPct(maxEffort), domain.FormatEUR(rm.Mul(maxEffort))),
+			Ref:  keyP65MaxEffort,
+		}}
+	}
+
+	points := r.points(h, rent, rmr, rm, p)
+	escalao := r.escalao(points, p)
+	pct, _ := lookupCol(p, keyP65Rates, strconv.Itoa(escalao), p65FirstYearCol)
+	inc := r.majoracao(h, p)
+	return p65Outcome{
+		ok:      true,
+		points:  points,
+		escalao: escalao,
+		pct:     pct,
+		pctLow:  pct.Mul(decimal.NewFromInt(1).Add(inc)),
+		pctHigh: pct.Add(inc),
+		base:    domain.MinDec(rent, rmr),
+	}
+}
+
+func (Porta65Jovem) equivalence(h domain.Household, p domain.Params) decimal.Decimal {
+	w, _ := p.Lookup(keyP65Equivalence, p65EquivRow)
+	e := w[eqFirstAdult]
+	e = e.Add(w[eqOtherAdult].Mul(decimal.NewFromInt(int64(len(h.Adults) - 1))))
+	e = e.Add(w[eqDependent].Mul(decimal.NewFromInt(int64(len(h.Children)))))
+	e = e.Add(w[eqDisability].Mul(decimal.NewFromInt(int64(h.DisabledCount()))))
+	return e
+}
+
+// points implements Quadro V (A + B + C + D).
+func (r Porta65Jovem) points(h domain.Household, rent, rmr, rm decimal.Decimal, p domain.Params) decimal.Decimal {
+	w, _ := p.Lookup(keyP65Equivalence, p65EquivRow)
+	pts := p.LookupAll(keyP65Points)
+
+	// A — household size and composition.
+	aVal := r.equivalence(h, p)
+	if h.SingleParent {
+		aVal = aVal.Add(w[eqMonoDependent].Mul(decimal.NewFromInt(int64(len(h.Children)))))
+	}
+	a := pts["A"]
+	pa := a[ptMax]
+	if aVal.LessThan(a[ptCap]) {
+		pa = aVal.Mul(a[ptPerUnit])
+	}
+
+	// B — effort rate proportionality (TER / TEM), capped.
+	bMax := pts["B"][0]
+	// One division only, so exact ratios (e.g. 50 points) stay exact.
+	pb := domain.MinDec(bMax, rent.Mul(bMax).Div(rm.Mul(p.Dec(keyP65MaxEffort))))
+
+	// C — monthly income bands in multiples of the RMA (= RMR).
+	pc := decimal.Zero
+	limits, cpts := pts["C_LIMITS"], pts["C_POINTS"]
+	for i, l := range limits {
+		lim := rmr.Mul(l)
+		last := i == len(limits)-1
+		if rm.LessThan(lim) || (last && rm.LessThanOrEqual(lim)) {
+			pc = cpts[i]
+			break
+		}
+	}
+
+	// D — rent proportionality.
+	d := pts["D"]
+	pd := d[dMax]
+	if rent.GreaterThan(rmr.Mul(d[dHalf])) {
+		// (1 − rent/RMR) × max × slope, with a single division.
+		pd = domain.MaxDec(decimal.Zero, rmr.Sub(rent).Mul(d[dMax]).Mul(d[dSlope]).Div(rmr))
+	}
+	return pa.Add(pb).Add(pc).Add(pd)
+}
+
+// escalao maps points to Quadro I escalões (1-based).
+func (Porta65Jovem) escalao(points decimal.Decimal, p domain.Params) int {
+	thresholds := p.LookupAll(keyP65Points)["ESCALOES"]
+	for i, t := range thresholds {
+		if points.GreaterThanOrEqual(t) {
+			return i + 1
+		}
+	}
+	return len(thresholds) + 1
+}
+
+// majoracao returns the art. 13.º n.º 2 increase (0 if none).
+func (Porta65Jovem) majoracao(h domain.Household, p domain.Params) decimal.Decimal {
+	var row string
+	switch {
+	case len(h.Children) > 1:
+		row = p65MajTwoRow
+	case len(h.Children) == 1 || h.DisabledCount() > 0:
+		row = p65MajOneRow
+	default:
+		return decimal.Zero
+	}
+	m, _ := p.Lookup(keyP65Majoracoes, row)
+	inc := m[majIncrease]
+	if h.SingleParent && len(h.Children) > 0 {
+		inc = inc.Add(m[majMonoExtra])
+	}
+	return inc
+}
+
+// typologyOK applies Quadro III: the typology must be adequate to the number
+// of persons (one more with a disability ≥ 60 %), or the rent must fit the
+// adequate typology's RMR (DL 308/2007 art. 7.º n.º 5).
+func (Porta65Jovem) typologyOK(h domain.Household, rent *domain.Rent, p domain.Params) (domain.Reason, bool) {
+	table, _ := p.Lookup(keyP65Typology, p65TypRow)
+	persons := len(h.Adults) + len(h.Children)
+	idx := min(max(persons, 1), len(table)) - 1
+	adequate := int(table[idx].IntPart())
+	if h.DisabledCount() > 0 {
+		adequate++
+	}
+	if *rent.Typology <= adequate {
+		return domain.Reason{}, true
+	}
+	if rmrAdequate, ok := lookupCol(p, keyP65RMR, h.Municipality, adequate); ok && rent.Monthly.LessThanOrEqual(rmrAdequate) {
+		return domain.Reason{}, true
+	}
+	return domain.Reason{
+		Code: "typology_too_large",
+		Text: fmt.Sprintf("Para %d pessoa(s) a tipologia adequada vai até T%d; uma casa maior só é aceite se a renda couber na renda máxima dessa tipologia.", persons, adequate),
+		Ref:  keyP65Typology,
+	}, false
 }
 
 // agesOK checks the age rule: every adult 18–35, or a couple where one is up
@@ -173,10 +391,4 @@ func (Porta65Jovem) agesOK(h domain.Household, p domain.Params) (domain.Reason, 
 		return domain.Reason{Code: "age_above_max", Text: fmt.Sprintf("O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
 	}
 	return domain.Reason{}, true
-}
-
-// monthlyIncome is the household gross monthly income as Porta 65 counts it:
-// category A + 70 % of category B (services) + pensions, over 12 months.
-func (Porta65Jovem) monthlyIncome(h domain.Household, p domain.Params) decimal.Decimal {
-	return householdIncome(h, p.Dec(keyP65CatBFactor)).Div(p.Dec(keyP65IncomeMonths))
 }
