@@ -34,6 +34,11 @@ sources:
     sha256: 4280789d7f9fc2a8c28d23fed6294f051ef8bfb0f57999a0469702a80d289c61
     verified_on: 2026-12-01
     params: [bonificacao_deficiencia.monthly_amounts, bonificacao_deficiencia.max_age_new_requests, bonificacao_deficiencia.max_age_legacy, bonificacao_deficiencia.monoparental_increase]
+  - id: at-oficio-circulado-40129-2026
+    url: https://at.madeira.gov.pt/ficheiros/Oficio_circulado_40129_2026.pdf
+    sha256: 2f3453b90ea12ec49a38fd734095f252c1d7fcd87ad2109c050eac3307557e63
+    verified_on: 2026-12-01
+    params: [imt.hpp_ra, imt.hpp_young_ra]
   - id: dr-dl-44-2024
     url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
     sha256: 5eeb52148dee0dde6ca7473d3303a52f8ae12bcf7ab96237ecb98c3a9d08b8e2

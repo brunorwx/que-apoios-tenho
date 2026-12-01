@@ -178,4 +178,8 @@ var messagesEN = map[string]string{
 	"A criança tem de precisar de apoio individualizado (pedagógico ou terapêutico). Quem pede tem de ter descontos em 12 dos últimos 14 meses ou estar em situação de carência.":                             "The child must need individual educational or therapy support. The applicant must have paid contributions in 12 of the last 14 months, or be in financial need.",
 	"Família monoparental: a bonificação é majorada em %s.":                                                                                                                                                   "Single-parent family: the supplement is increased by %s.",
 	"Para pedidos novos é paga até ao mês anterior aos %d anos, por isso pode faltar menos de um ano.":                                                                                                        "For new requests it is paid until the month before age %d, so less than a year may be left.",
+
+	// IMT jovem, autonomous regions
+	"Casa nos Açores ou na Madeira: os escalões de IMT são 25 %% mais altos (isenção total até %s).":                                                                            "Home in the Azores or Madeira: IMT brackets are 25%% higher (full exemption up to %s).",
+	"Não encontrámos fonte oficial que diga se o limite do Imposto do Selo também sobe nas Regiões Autónomas; o intervalo cobre o limite do continente (%s) e o regional (%s).": "We found no official source on whether the Stamp Duty limit is also higher in the autonomous regions; the range covers the mainland limit (%s) and the regional one (%s).",
 }

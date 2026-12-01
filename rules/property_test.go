@@ -53,7 +53,7 @@ func randomHousehold(r *rand.Rand, year int) domain.Household {
 	}
 	kva := decimal.RequireFromString([]string{"3.45", "4.6", "6.9", "10.35"}[r.IntN(4)])
 	h.Energy = domain.Energy{ContractedPowerKVA: &kva, HasNaturalGas: r.IntN(3) == 0}
-	h.Municipality = []string{"Lisboa", "Porto", "Vouzela", "Évora", "Nowhere"}[r.IntN(5)]
+	h.Municipality = []string{"Lisboa", "Porto", "Vouzela", "Évora", "Funchal", "Ponta Delgada", "Nowhere"}[r.IntN(7)]
 	tenures := []domain.Tenure{domain.TenureBuying, domain.TenureRenting, domain.TenureOwner, domain.TenureOther}
 	h.Housing.Tenure = tenures[r.IntN(len(tenures))]
 	switch h.Housing.Tenure {
@@ -119,18 +119,23 @@ func TestPropertyIRSJovemBounded(t *testing.T) {
 	}
 }
 
-// IMT jovem: the saving never exceeds what a non-young buyer would pay.
+// IMT jovem: the saving never exceeds what a non-young buyer would pay, on the
+// mainland or in the autonomous regions.
 func TestPropertyIMTSavingBounded(t *testing.T) {
 	set := params.MustDefault()
 	p, _ := set.ForYear(2026)
 	rule, _ := rules.ByID("imt_jovem")
-	hpp := p.Brackets("imt.hpp")
 	isRate := p.Dec("is.rate_property_acquisition")
 	r := rand.New(rand.NewPCG(3, 4))
 	for range propertyRuns {
-		price := decimal.NewFromInt(int64(r.IntN(800000)))
+		price := decimal.NewFromInt(int64(r.IntN(1000000)))
 		h := domain.Household{Year: 2026, Adults: []domain.Person{{ID: "a", AgeOn31Dec: 30}},
 			Housing: domain.Housing{Tenure: domain.TenureBuying, Purchase: &domain.Purchase{Price: price, FirstOwnPermanentHome: true}}}
+		hpp := p.Brackets("imt.hpp")
+		if r.IntN(2) == 0 {
+			h.Municipality = "Funchal"
+			hpp = p.Brackets("imt.hpp_ra")
+		}
 		got := rule.Evaluate(h, p).AnnualEUR.Max
 		bound := domain.RoundCents(hpp.Tax(price)).Add(domain.RoundCents(isRate.Mul(price)))
 		if got.GreaterThan(bound) {

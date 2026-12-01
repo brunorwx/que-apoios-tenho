@@ -103,3 +103,57 @@ cases:
       adults: [{ age_on_31_dec: 30 }]
       housing: { tenure: renting }
     expect: { status: not_eligible, min: "0", max: "0", reasons: [not_buying] }
+
+  # Azores and Madeira (Lei n.º 21/90; AT Ofício-Circulado 40129/2026, Tabelas
+  # IV and V): limits 25 % higher, same rates and averages. The IS deduction
+  # limit is a range between 330 539 (mainland) and 413 174 (regional).
+  - name: Funchal, 400 000, fully exempt only under the regional table
+    # IMT_RA = 247 934 × 1,7274 % + 7 % × 152 066 = 4 282,81 + 10 644,62 = 14 927,43
+    # IS: 0,8 % × 330 539 = 2 644,31 to 0,8 % × 400 000 = 3 200,00
+    household:
+      municipality: Funchal
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "17571.74", max: "18127.43", reasons: [autonomous_region, is_limit_unconfirmed, full_exemption] }
+
+  - name: Ponta Delgada, 300 000, IS limit does not matter
+    # IMT_RA = 4 282,81 + 7 % × 52 066 = 7 927,43; IS = 2 400
+    household:
+      municipality: Ponta Delgada
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "10327.43", max: "10327.43", reasons: [autonomous_region, full_exemption] }
+
+  - name: Angra do Heroísmo, 500 000, partial exemption
+    # IMT_RA = 413 174 × 3,8361 % + 8 % × 86 826 = 15 849,77 + 6 946,08 = 22 795,85
+    # young RA = 8 % × 86 826 = 6 946,08; IS 2 644,31 to 3 305,39
+    household:
+      municipality: Angra do Heroísmo
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 500000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "18494.08", max: "19155.16", reasons: [partial_exemption, is_limit_unconfirmed] }
+
+  - name: Calheta (Madeira), 120 000, IMT exempt for anyone
+    # 120 000 ≤ 132 933: no IMT under Tabela IV either; IS = 960
+    household:
+      municipality: calheta (madeira)
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 120000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "960.00", max: "960.00", reasons: [imt_exempt_anyway, autonomous_region] }
+
+  - name: Lagoa (Algarve) uses the mainland tables
+    # IMT_a = 330 539 × 3,8361 % + 8 % × 69 461 = 12 679,81 + 5 556,88 = 18 236,69
+    # IMT_b = 8 % × 69 461 = 5 556,88; IS = 2 644,31 → 12 679,81 + 2 644,31
+    household:
+      municipality: Lagoa (Algarve)
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.12", max: "15324.12", reasons: [partial_exemption] }
+
+  - name: Lagoa (Açores) uses the regional tables
+    # same as Funchal at 400 000
+    household:
+      municipality: Lagoa (Açores)
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "17571.74", max: "18127.43", reasons: [autonomous_region, full_exemption] }

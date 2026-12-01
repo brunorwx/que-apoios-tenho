@@ -40,6 +40,14 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
   parts (CIMT art. 9.º n.º 4). Rates follow the whole value and apply to each
   share (art. 17.º n.º 6 b)); the IS deduction is reduced proportionally (CIS
   art. 7.º-A n.º 2). All verified in the DL 48-A/2024 text.
+- Azores and Madeira: Lei n.º 21/90 raises the IMT escalões by 25 %. We use
+  AT's Ofício-Circulado 40129/2026 (Tabelas IV and V: full exemption up to
+  413 174 €, partial up to 826 228 €). The averages derived from its "parcela a
+  abater" match the mainland ones. The region comes from the municipality the
+  user lives in or will live in (DGT CAOP list).
+- In the autonomous regions, no official source says whether the IS deduction
+  limit (CIS art. 7.º-A) is also raised. Above 330 539 € the IS part is a range
+  from the mainland limit to the regional one, and the result says so.
 - A buyer whose age on 31 Dec is exactly max_age + 1 is "likely": they qualify
   only if the deed happens before their birthday.
 - At exactly 330 539 € the art. 17.º n.º 3 split uses the 198 347 € limit, while

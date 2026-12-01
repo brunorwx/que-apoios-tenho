@@ -800,6 +800,41 @@ brackets:
       - { up_to: "1150853", rate: "0.06",  flat: true }
       - { rate: "0.075", flat: true }
 
+  imt.hpp_ra:
+    # SOURCE: Lei n.º 21/90 (artigo único) raises the escalões by 25 % in the
+    # Azores and Madeira; values from AT's Ofício-Circulado 40129/2026, Tabela
+    # IV. Average rates derived from its "parcela a abater" (rate − parcela ÷
+    # limit), which match the mainland averages.
+    unit: fraction of the taxable value
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: AT Ofício-Circulado n.º 40129/2026, Tabela IV (Regiões Autónomas, habitação própria e permanente)
+    source_url: https://at.madeira.gov.pt/ficheiros/Oficio_circulado_40129_2026.pdf
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { up_to: "132933",  rate: "0",     average: "0" }
+      - { up_to: "181838",  rate: "0.02",  average: "0.005379" }
+      - { up_to: "247934",  rate: "0.05",  average: "0.017274" }
+      - { up_to: "413174",  rate: "0.07",  average: "0.038361" }
+      - { up_to: "826228",  rate: "0.08" }
+      - { up_to: "1438566", rate: "0.06",  flat: true }
+      - { rate: "0.075", flat: true }
+
+  imt.hpp_young_ra:
+    unit: fraction of the taxable value
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: AT Ofício-Circulado n.º 40129/2026, Tabela V (Regiões Autónomas, jovens até 35 anos)
+    source_url: https://at.madeira.gov.pt/ficheiros/Oficio_circulado_40129_2026.pdf
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { up_to: "413174",  rate: "0",     average: "0" }
+      - { up_to: "826228",  rate: "0.08" }
+      - { up_to: "1438566", rate: "0.06",  flat: true }
+      - { rate: "0.075", flat: true }
+
 steps:
   irs_jovem.exemption_by_year:
     unit: fraction of category A/B income exempt, by year of income
@@ -924,6 +959,48 @@ lookups:
     rows:
       max_age: ["13", "17", "23"]
       amount: ["74.19", "108.06", "144.63"]
+
+  regions.autonomous_municipalities:
+    # Names as in the IHRU RMR table (matching ignores case and accents).
+    unit: flag (1 = municipality in the Azores or Madeira, Regiões Autónomas)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: DGT, Carta Administrativa Oficial de Portugal (CAOP) — 19 municípios dos Açores, 11 da Madeira
+    source_url: https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop
+    verified_on: 2026-12-01
+    verification: official
+    columns: [autonomous_region]
+    rows:
+      "ANGRA DO HEROISMO": ["1"]  # Açores
+      "CALHETA (AÇORES)": ["1"]  # Açores
+      "CORVO": ["1"]  # Açores
+      "HORTA": ["1"]  # Açores
+      "LAGOA (AÇORES)": ["1"]  # Açores
+      "LAJES DAS FLORES": ["1"]  # Açores
+      "LAJES DO PICO": ["1"]  # Açores
+      "MADALENA": ["1"]  # Açores
+      "NORDESTE": ["1"]  # Açores
+      "PONTA DELGADA": ["1"]  # Açores
+      "POVOAÇÃO": ["1"]  # Açores
+      "RIBEIRA GRANDE": ["1"]  # Açores
+      "SANTA CRUZ DA GRACIOSA": ["1"]  # Açores
+      "SANTA CRUZ DAS FLORES": ["1"]  # Açores
+      "S. ROQUE DO PICO": ["1"]  # Açores
+      "VELAS": ["1"]  # Açores
+      "VILA PRAIA DA VITORIA": ["1"]  # Açores
+      "VILA DO PORTO": ["1"]  # Açores
+      "VILA FRANCA DO CAMPO": ["1"]  # Açores
+      "CALHETA (MADEIRA)": ["1"]  # Madeira
+      "CAMARA DE LOBOS": ["1"]  # Madeira
+      "FUNCHAL": ["1"]  # Madeira
+      "MACHICO": ["1"]  # Madeira
+      "PONTA DO SOL": ["1"]  # Madeira
+      "PORTO MONIZ": ["1"]  # Madeira
+      "PORTO SANTO": ["1"]  # Madeira
+      "RIBEIRA BRAVA": ["1"]  # Madeira
+      "SANTA CRUZ": ["1"]  # Madeira
+      "SANTANA": ["1"]  # Madeira
+      "S. VICENTE": ["1"]  # Madeira
 
   porta65.support_rates:
     # SOURCE: Portaria 238/2024/1 (DR text) prints "2" for 3.º escalão / 13–24

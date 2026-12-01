@@ -23,11 +23,19 @@ import (
 //
 // Estimate (one-off): IMT under table a) − IMT under table b) + IS deduction,
 // times the share of eligible buyers. Assumes the price is ≥ the VPT.
+//
+// Azores and Madeira: Lei n.º 21/90 raises the IMT escalões by 25 % (AT
+// Ofício-Circulado 40129/2026, Tabelas IV and V). No official source says
+// whether the IS deduction limit (CIS art. 7.º-A) follows, so the IS part is a
+// range between the mainland and the regional limit.
 type IMTJovem struct{}
 
 const (
 	keyIMTHPP            = "imt.hpp"
 	keyIMTHPPYoung       = "imt.hpp_young"
+	keyIMTHPPRA          = "imt.hpp_ra"
+	keyIMTHPPYoungRA     = "imt.hpp_young_ra"
+	keyRegionsRA         = "regions.autonomous_municipalities"
 	keyIMTJovemMaxAge    = "imt_jovem.max_age"
 	keyIMTJovemLookback  = "imt_jovem.ownership_lookback_years"
 	keyISRateAcquisition = "is.rate_property_acquisition"
@@ -37,8 +45,31 @@ func (IMTJovem) ID() string            { return "imt_jovem" }
 func (IMTJovem) Agency() domain.Agency { return domain.AgencyAT }
 func (IMTJovem) Mode() domain.Mode     { return domain.ModeApply }
 
+// imtTables are the IMT tables for where the home is, and the range of the IS
+// deduction limit (equal unless the home is in an autonomous region).
+type imtTables struct {
+	hpp, young              domain.BracketTable
+	hppKey, youngKey        string
+	isLimitLow, isLimitHigh decimal.Decimal
+	autonomous              bool
+}
+
+func (IMTJovem) tables(h domain.Household, p domain.Params) imtTables {
+	t := imtTables{hpp: p.Brackets(keyIMTHPP), young: p.Brackets(keyIMTHPPYoung), hppKey: keyIMTHPP, youngKey: keyIMTHPPYoung}
+	t.isLimitLow = t.young.FirstLimit()
+	t.isLimitHigh = t.isLimitLow
+	if _, ok := p.Lookup(keyRegionsRA, h.Municipality); ok && h.Municipality != "" {
+		t.hpp, t.young = p.Brackets(keyIMTHPPRA), p.Brackets(keyIMTHPPYoungRA)
+		t.hppKey, t.youngKey = keyIMTHPPRA, keyIMTHPPYoungRA
+		t.isLimitHigh = t.young.FirstLimit()
+		t.autonomous = true
+	}
+	return t
+}
+
 func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
-	young := p.Brackets(keyIMTHPPYoung)
+	t := r.tables(h, p)
+	young := t.young
 	exemptLimit := young.FirstLimit()
 	partialLimit := young.ProgressiveLimit()
 
@@ -57,8 +88,8 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 		},
 		SourceRefs: []domain.Source{
 			p.Source(keyIMTJovemMaxAge),
-			p.Source(keyIMTHPPYoung),
-			p.Source(keyIMTHPP),
+			p.Source(t.youngKey),
+			p.Source(t.hppKey),
 			p.Source(keyISRateAcquisition),
 		},
 	}
@@ -130,10 +161,10 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "price_above_limit",
 			Text: tr(h, "O valor de aquisição (%s) é superior a %s, acima do qual não há isenção.", domain.FormatEUR(price), domain.FormatEUR(partialLimit)),
-			Ref:  keyIMTHPPYoung,
+			Ref:  t.youngKey,
 		})
 		if possibleShare.Sign() > 0 && withinNearMiss(price, partialLimit, p) {
-			saving := r.saving(partialLimit, p).Mul(possibleShare)
+			saving := r.saving(partialLimit, t, t.isLimitHigh, p).Mul(possibleShare)
 			res.NearMiss = &domain.NearMiss{
 				Code:      "price_near_partial_limit",
 				Text:      tr(h, "Se o valor de aquisição fosse até %s, pouparia cerca de %s em IMT e Imposto do Selo.", domain.FormatEUR(partialLimit), domain.FormatEUR(saving)),
@@ -146,8 +177,10 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 		return res
 	}
 
-	saving := r.saving(price, p)
-	res.AnnualEUR = domain.Range{Min: saving.Mul(eligibleShare), Max: saving.Mul(possibleShare)}.Cents()
+	res.AnnualEUR = domain.Range{
+		Min: r.saving(price, t, t.isLimitLow, p).Mul(eligibleShare),
+		Max: r.saving(price, t, t.isLimitHigh, p).Mul(possibleShare),
+	}.Cents()
 	if eligible > 0 {
 		res.Status = domain.StatusEligible
 	} else {
@@ -155,28 +188,42 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	}
 
 	isRate := p.Dec(keyISRateAcquisition)
-	hpp := p.Brackets(keyIMTHPP)
+	hpp := t.hpp
+	if t.autonomous {
+		res.Reasons = append(res.Reasons, domain.Reason{
+			Code: "autonomous_region",
+			Text: tr(h, "Casa nos Açores ou na Madeira: os escalões de IMT são 25 %% mais altos (isenção total até %s).", domain.FormatEUR(exemptLimit)),
+			Ref:  t.youngKey,
+		})
+		if price.GreaterThan(t.isLimitLow) {
+			res.Reasons = append(res.Reasons, domain.Reason{
+				Code: "is_limit_unconfirmed",
+				Text: tr(h, "Não encontrámos fonte oficial que diga se o limite do Imposto do Selo também sobe nas Regiões Autónomas; o intervalo cobre o limite do continente (%s) e o regional (%s).", domain.FormatEUR(t.isLimitLow), domain.FormatEUR(t.isLimitHigh)),
+				Ref:  "CIS art. 7.º-A",
+			})
+		}
+	}
 	switch {
 	case hpp.Tax(price).IsZero():
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "imt_exempt_anyway",
 			Text: tr(h, "Até %s qualquer comprador já está isento de IMT; o benefício jovem poupa-lhe o Imposto do Selo (%s).", domain.FormatEUR(hpp.FirstLimit()), domain.FormatPct(isRate)),
-			Ref:  keyIMTHPP,
+			Ref:  t.hppKey,
 		})
 	case price.LessThanOrEqual(exemptLimit):
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "full_exemption",
 			Text: tr(h, "Valor até %s: isenção total de IMT e de Imposto do Selo.", domain.FormatEUR(exemptLimit)),
-			Ref:  keyIMTHPPYoung,
+			Ref:  t.youngKey,
 		})
 	default:
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "partial_exemption",
 			Text: tr(h, "Valor entre %s e %s: paga IMT e Imposto do Selo só sobre a parte acima de %s.", domain.FormatEUR(exemptLimit), domain.FormatEUR(partialLimit), domain.FormatEUR(exemptLimit)),
-			Ref:  keyIMTHPPYoung,
+			Ref:  t.youngKey,
 		})
 		if withinNearMiss(price, exemptLimit, p) {
-			stillDue := r.dueYoung(price, p).Mul(possibleShare)
+			stillDue := r.dueYoung(price, t, p).Mul(possibleShare)
 			res.NearMiss = &domain.NearMiss{
 				Code:      "price_near_full_exemption",
 				Text:      tr(h, "Se o valor de aquisição fosse até %s, a isenção seria total. Com este valor, a parte abrangida pela isenção jovem ainda paga cerca de %s de IMT e Imposto do Selo.", domain.FormatEUR(exemptLimit), domain.FormatEUR(stillDue)),
@@ -199,22 +246,22 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	return res
 }
 
-// saving is the IMT + IS a single young buyer saves on a property of value v.
-func (IMTJovem) saving(v decimal.Decimal, p domain.Params) decimal.Decimal {
-	young := p.Brackets(keyIMTHPPYoung)
-	if v.GreaterThan(young.ProgressiveLimit()) {
+// saving is the IMT + IS a single young buyer saves on a property of value v,
+// with isLimit as the IS deduction limit.
+func (IMTJovem) saving(v decimal.Decimal, t imtTables, isLimit decimal.Decimal, p domain.Params) decimal.Decimal {
+	if v.GreaterThan(t.young.ProgressiveLimit()) {
 		return decimal.Zero
 	}
-	imtSaved := domain.RoundCents(p.Brackets(keyIMTHPP).Tax(v)).Sub(domain.RoundCents(young.Tax(v)))
-	isSaved := domain.RoundCents(p.Dec(keyISRateAcquisition).Mul(domain.MinDec(v, young.FirstLimit())))
+	imtSaved := domain.RoundCents(t.hpp.Tax(v)).Sub(domain.RoundCents(t.young.Tax(v)))
+	isSaved := domain.RoundCents(p.Dec(keyISRateAcquisition).Mul(domain.MinDec(v, isLimit)))
 	return imtSaved.Add(isSaved)
 }
 
-// dueYoung is the IMT + IS a single young buyer still pays on value v.
-func (IMTJovem) dueYoung(v decimal.Decimal, p domain.Params) decimal.Decimal {
-	young := p.Brackets(keyIMTHPPYoung)
-	excess := domain.MaxDec(v.Sub(young.FirstLimit()), decimal.Zero)
-	return domain.RoundCents(young.Tax(v)).Add(domain.RoundCents(p.Dec(keyISRateAcquisition).Mul(excess)))
+// dueYoung is the IMT + IS a single young buyer still pays on value v (IS on
+// the part above the exemption limit of the young table).
+func (IMTJovem) dueYoung(v decimal.Decimal, t imtTables, p domain.Params) decimal.Decimal {
+	excess := domain.MaxDec(v.Sub(t.young.FirstLimit()), decimal.Zero)
+	return domain.RoundCents(t.young.Tax(v)).Add(domain.RoundCents(p.Dec(keyISRateAcquisition).Mul(excess)))
 }
 
 // withinNearMiss reports whether v exceeds threshold by no more than the
