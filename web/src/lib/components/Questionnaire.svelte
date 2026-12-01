@@ -2,8 +2,9 @@
 	import { answers, needsIRSJovemStep, setAdultCount } from '#lib/answers.svelte.ts';
 	import { locale, t } from '#lib/i18n.svelte.ts';
 	import Term from './Term.svelte';
+	import Icon, { type IconName } from './Icon.svelte';
 
-	let { municipalities, onsubmit }: { municipalities: string[]; onsubmit: () => void } = $props();
+	let { municipalities, onsubmit, busy = false }: { municipalities: string[]; onsubmit: () => void; busy?: boolean } = $props();
 
 	type StepId = 'local' | 'agregado' | 'adultos' | 'rendimentos' | 'irsjovem' | 'habitacao' | 'energia' | 'prestacoes' | 'rever';
 
@@ -31,6 +32,7 @@
 	] as const;
 	const kvaOptions = ['1.15', '2.3', '3.45', '4.6', '5.75', '6.9', '10.35', '13.8', '17.25', '20.7'];
 	const tenures = ['renting', 'buying', 'owner', 'other'] as const;
+	const tenureIcon: Record<(typeof tenures)[number], IconName> = { renting: 'filePlus', buying: 'home', owner: 'check', other: 'help' };
 
 	function validate(): string {
 		if (current === 'adultos' && answers.adults.some((a) => a.age == null || a.age < 0 || a.age > 120)) return t('err.age');
@@ -57,10 +59,18 @@
 	const benefitsReview = $derived(answers.benefits.length ? answers.benefits.map((b) => t(`benefit.${b}` as never)).join(', ') : t('q.review.none'));
 </script>
 
-<form onsubmit={submit} novalidate aria-labelledby="step-title">
-	<p class="progress" aria-live="polite">{t('step.progress', { n: index + 1, total: steps.length })}</p>
-	<progress max={steps.length} value={index + 1} aria-hidden="true"></progress>
-	<h2 id="step-title" tabindex="-1" bind:this={heading}>{t(`step.${current}`)}</h2>
+<form class="panel" onsubmit={submit} novalidate aria-labelledby="step-title">
+	<div class="step-head">
+		<p class="progress" aria-live="polite">{t('step.progress', { n: index + 1, total: steps.length })}</p>
+		<div class="bar" aria-hidden="true">
+			{#each steps as s, i (s)}<span class:done={i < index} class:now={i === index}></span>{/each}
+		</div>
+		<h2 id="step-title" tabindex="-1" bind:this={heading}>{t(`step.${current}`)}</h2>
+	</div>
+
+	<div class="fields">
+	{#key current}
+	<div class="rise">
 
 	{#if current === 'local'}
 		<label for="municipality">{t('q.municipality')}</label>
@@ -74,7 +84,7 @@
 			<legend>{t('q.adults.legend.pre')} <Term term="agregado" />?</legend>
 			<div class="choices">
 				{#each [1, 2, 3, 4] as n (n)}
-					<label class="choice"><input type="radio" name="adults" value={n} checked={answers.adults.length === n} onchange={() => setAdultCount(n)} /> {n}</label>
+					<label class="pill"><input type="radio" name="adults" value={n} checked={answers.adults.length === n} onchange={() => setAdultCount(n)} /> {n}</label>
 				{/each}
 			</div>
 		</fieldset>
@@ -88,7 +98,7 @@
 					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> {t('q.disability')}</label>
 				</div>
 			{/each}
-			<button type="button" class="secondary" onclick={() => answers.children.push({ age: null, disability: false })}>{t('q.child.add')}</button>
+			<button type="button" class="secondary add" onclick={() => answers.children.push({ age: null, disability: false })}><span class="plus" aria-hidden="true">+</span>{t('q.child.add')}</button>
 		</fieldset>
 		{#if answers.adults.length === 1 && answers.children.length > 0}
 			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> {t('q.singleParent')}</label>
@@ -131,9 +141,11 @@
 	{:else if current === 'habitacao'}
 		<fieldset>
 			<legend>{t('q.tenure.legend')}</legend>
-			{#each tenures as v (v)}
-				<label class="choice block"><input type="radio" name="tenure" value={v} bind:group={answers.tenure} /> {t(`q.tenure.${v}`)}</label>
-			{/each}
+			<div class="cards">
+				{#each tenures as v (v)}
+					<label class="choice"><input type="radio" name="tenure" value={v} bind:group={answers.tenure} /><Icon name={tenureIcon[v]} /> {t(`q.tenure.${v}`)}</label>
+				{/each}
+			</div>
 		</fieldset>
 		{#if answers.tenure === 'renting'}
 			<label for="rent">{t('q.rent')}</label>
@@ -176,9 +188,11 @@
 	{:else if current === 'prestacoes'}
 		<fieldset>
 			<legend>{t('q.benefits.legend')}</legend>
-			{#each benefitIds as b (b)}
-				<label class="check"><input type="checkbox" value={b} bind:group={answers.benefits} /> {t(`benefit.${b}`)}</label>
-			{/each}
+			<div class="cards">
+				{#each benefitIds as b (b)}
+					<label class="choice"><input type="checkbox" value={b} bind:group={answers.benefits} /> {t(`benefit.${b}`)}</label>
+				{/each}
+			</div>
 		</fieldset>
 	{:else if current === 'rever'}
 		<dl class="review">
@@ -196,61 +210,183 @@
 		<p class="help">{t('q.review.help')}</p>
 	{/if}
 
+	</div>
+	{/key}
+	</div>
+
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if busy}<p class="sr-only" aria-live="polite">{t('page.calculating')}</p>{/if}
 
 	<div class="nav">
-		{#if index > 0}<button type="button" class="secondary" onclick={() => go(-1)}>{t('nav.prev')}</button>{/if}
-		<button type="submit">{current === 'rever' ? t('nav.results') : t('nav.next')}</button>
+		{#if index > 0}<button type="button" class="ghost" onclick={() => go(-1)}><Icon name="arrowLeft" size={18} />{t('nav.prev')}</button>{/if}
+		<button type="submit" class:primary={current === 'rever'} disabled={busy}>{current === 'rever' ? t('nav.results') : t('nav.next')}<Icon name={current === 'rever' ? 'sparkle' : 'arrowRight'} size={18} /></button>
 	</div>
 </form>
 
 <style>
 	form {
-		max-width: 40rem;
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: clamp(1.25rem, 4vw, 2.25rem);
+	}
+	.step-head {
+		margin-bottom: 0.5rem;
 	}
 	.progress {
-		margin: 0;
+		margin: 0 0 0.6rem;
 		color: var(--muted);
-		font-size: 0.9rem;
+		font-size: 0.88rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
 	}
-	progress {
-		width: 100%;
-		height: 0.4rem;
-		accent-color: var(--accent);
+	.bar {
+		display: flex;
+		gap: 0.3rem;
+	}
+	.bar span {
+		flex: 1;
+		height: 0.35rem;
+		border-radius: 999px;
+		background: var(--surface-3);
+		transition: background 0.3s var(--ease);
+	}
+	.bar span.done {
+		background: var(--accent);
+	}
+	.bar span.now {
+		background: linear-gradient(90deg, var(--accent), var(--gold));
+	}
+	h2 {
+		margin: 1.25rem 0 0.25rem;
+		font-size: clamp(1.5rem, 3.5vw, 1.9rem);
 	}
 	h2:focus {
 		outline: none;
 	}
+	.fields {
+		min-height: 8rem;
+	}
 	fieldset {
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		padding: 0.8rem 1rem 1rem;
-		margin: 0 0 1rem;
+		border: 0;
+		border-top: 1px solid var(--border);
+		padding: 1rem 0 0.5rem;
+		margin: 1rem 0 0;
+		min-width: 0;
+	}
+	fieldset:first-child {
+		border-top: 0;
 	}
 	legend {
-		font-weight: 600;
-		padding: 0 0.3rem;
+		font-weight: 650;
+		font-size: 1.05rem;
+		padding: 0;
+		float: left;
+		width: 100%;
+		margin-bottom: 0.5rem;
+	}
+	legend + * {
+		clear: both;
 	}
 	label {
 		display: block;
-		margin: 0.8rem 0 0.25rem;
+		margin: 1rem 0 0.35rem;
+		font-weight: 550;
 	}
-	label.check,
+	label.check {
+		display: flex;
+		gap: 0.65rem;
+		align-items: flex-start;
+		margin: 0.75rem 0;
+		font-weight: 400;
+		cursor: pointer;
+	}
+	/* Selectable cards (radio / checkbox inside a label) */
+	.cards {
+		display: grid;
+		gap: 0.6rem;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		clear: both;
+	}
 	label.choice {
 		display: flex;
-		gap: 0.5rem;
-		align-items: flex-start;
-		margin: 0.5rem 0;
+		align-items: center;
+		gap: 0.7rem;
+		margin: 0;
+		padding: 0.85rem 1rem;
+		border: 1.5px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font-weight: 500;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s,
+			box-shadow 0.15s;
 	}
+	label.choice:hover {
+		border-color: var(--border-strong);
+		background: var(--surface-2);
+	}
+	label.choice:has(:checked) {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+	label.choice:has(:focus-visible),
+	label.pill:has(:focus-visible) {
+		box-shadow: var(--ring);
+	}
+	label.choice :global(.icon) {
+		color: var(--accent-text);
+	}
+	/* Segmented number picker */
 	.choices {
 		display: flex;
-		gap: 1rem;
+		gap: 0.5rem;
+		clear: both;
+	}
+	label.pill {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 3.4rem;
+		height: 3.4rem;
+		margin: 0;
+		border: 1.5px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font-size: 1.15rem;
+		font-weight: 650;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s;
+	}
+	label.pill input {
+		position: absolute;
+		opacity: 0;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		cursor: pointer;
+	}
+	label.pill:hover {
+		border-color: var(--border-strong);
+	}
+	label.pill:has(:checked) {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	.row {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: end;
 		gap: 0.5rem;
+		padding: 0.25rem 0 0.75rem;
+		border-bottom: 1px dashed var(--border);
+		margin-bottom: 0.75rem;
 	}
 	.row label {
 		grid-column: 1 / -1;
@@ -258,32 +394,70 @@
 	.row label.wide {
 		margin-top: 0;
 	}
+	.add {
+		margin-top: 0.5rem;
+	}
+	.plus {
+		font-size: 1.25rem;
+		line-height: 1;
+		font-weight: 500;
+	}
 	.help {
 		color: var(--muted);
-		font-size: 0.92rem;
+		font-size: 0.93rem;
 	}
 	.error {
 		color: var(--error);
+		background: var(--error-soft);
 		font-weight: 600;
+		padding: 0.65rem 0.9rem;
+		border-radius: var(--radius-sm);
+		margin: 1rem 0 0;
 	}
 	.nav {
 		display: flex;
 		justify-content: space-between;
 		gap: 0.5rem;
-		margin-top: 1.5rem;
+		margin-top: 2rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
 	}
 	.nav button[type='submit'] {
 		margin-left: auto;
+		min-width: 9rem;
 	}
 	.review {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.3rem 1rem;
+		gap: 0;
+		margin: 1rem 0;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.review dt,
+	.review dd {
+		margin: 0;
+		padding: 0.7rem 1rem;
+		border-bottom: 1px solid var(--border);
 	}
 	.review dt {
 		font-weight: 600;
+		background: var(--surface-2);
+		color: var(--muted);
+		font-size: 0.95rem;
 	}
-	.review dd {
-		margin: 0;
+	.review dt:nth-last-of-type(1),
+	.review dd:last-child {
+		border-bottom: 0;
+	}
+	@media (max-width: 30rem) {
+		.review {
+			grid-template-columns: 1fr;
+		}
+		.review dt {
+			border-bottom: 0;
+			padding-bottom: 0.15rem;
+		}
 	}
 </style>

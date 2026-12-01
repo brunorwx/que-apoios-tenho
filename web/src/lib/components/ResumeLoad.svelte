@@ -3,6 +3,7 @@
 	import { answers } from '#lib/answers.svelte.ts';
 	import { forget, load } from '#lib/resume.ts';
 	import { locale, t, tError } from '#lib/i18n.svelte.ts';
+	import Icon from './Icon.svelte';
 
 	let { savedAt, onresumed, onforget }: { savedAt: string; onresumed: () => void; onforget: () => void } = $props();
 	let passphrase = $state('');
@@ -26,7 +27,7 @@
 </script>
 
 <section class="saved" aria-labelledby="saved-title">
-	<h2 id="saved-title">{t('resume.found')}</h2>
+	<h2 id="saved-title"><Icon name="lock" />{t('resume.found')}</h2>
 	<p class="help">{t('resume.when', { when })}</p>
 	<form onsubmit={resume}>
 		<label for="resume-load-pass">{t('resume.passLoad')}</label>
@@ -43,23 +44,26 @@
 	.saved {
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		padding: 0.5rem 1rem 1rem;
-		margin: 1.5rem 0;
+		padding: 1rem 1.2rem 1.2rem;
+		margin: 0 0 1.5rem;
 		background: var(--surface);
+		box-shadow: var(--shadow-sm);
+		max-width: 34rem;
+	}
+	h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 1.15rem;
+		margin: 0 0 0.25rem;
+	}
+	h2 :global(.icon) {
+		color: var(--accent-text);
 	}
 	label {
 		display: block;
-		margin: 0.6rem 0 0.25rem;
-	}
-	input {
-		width: 100%;
-		max-width: 22rem;
-		min-height: 2.75rem;
-		padding: 0.45rem 0.6rem;
-		border: 1px solid var(--muted);
-		border-radius: 6px;
-		background: var(--surface);
-		color: var(--text);
+		margin: 0.6rem 0 0.35rem;
+		font-weight: 550;
 	}
 	.actions {
 		display: flex;
@@ -70,6 +74,7 @@
 	.help {
 		color: var(--muted);
 		font-size: 0.92rem;
+		margin: 0;
 	}
 	.error {
 		color: var(--error);

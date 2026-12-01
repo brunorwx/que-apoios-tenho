@@ -1,7 +1,10 @@
 import type { Range } from './types.ts';
+import { i18n } from './i18n.svelte.ts';
 
-const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-const eurCents = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 });
+// Euros are always written the Portuguese way ("1 234 €"), in both languages.
+// useGrouping 'always': pt-PT otherwise drops the separator for 4-digit numbers.
+const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+const eurCents = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, useGrouping: 'always' });
 
 export function formatEUR(v: string | number, cents = false): string {
 	const n = typeof v === 'string' ? Number(v) : v;
@@ -12,7 +15,8 @@ export function formatEUR(v: string | number, cents = false): string {
 export function formatRange(r: Range): string {
 	const cents = !Number.isInteger(Number(r.min)) || !Number.isInteger(Number(r.max));
 	if (Number(r.min) === Number(r.max)) return formatEUR(r.min, cents);
-	return `${formatEUR(r.min, cents)} a ${formatEUR(r.max, cents)}`;
+	const to = i18n.lang === 'en' ? 'to' : 'a';
+	return `${formatEUR(r.min, cents)} ${to} ${formatEUR(r.max, cents)}`;
 }
 
 export function formatDate(iso: string): string {

@@ -15,9 +15,13 @@
 
 PT-PT · English
 
-<img src="docs/assets/intro-mobile.png" alt="Intro screen on a phone: the title, four short promises and a Começar button" width="250" />
-&nbsp;&nbsp;
-<img src="docs/assets/results-desktop.png" alt="Results page: estimated yearly total, an automatic support with its reasons and deadline, and supports to apply for" width="500" />
+<img src="docs/assets/intro-desktop.png" alt="Home page: headline, a Começar button, an example result card and four feature cards" width="780" />
+
+<img src="docs/assets/step-mobile.png" alt="A questionnaire step on a phone, with a segmented progress bar and large tap targets" width="230" />
+&nbsp;
+<img src="docs/assets/results-desktop.png" alt="Results page in light mode: estimated yearly total and explained result cards" width="270" />
+&nbsp;
+<img src="docs/assets/results-dark.png" alt="The same results page in dark mode" width="270" />
 
 </div>
 

@@ -11,6 +11,8 @@ out=$(mktemp -d)
 server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
 sleep 3
+# Warm the server up so the first page isn't scored on a cold start.
+curl -s -o /dev/null http://localhost:4173/ || true
 for page in "" privacidade/ metodologia/; do
   npx -y lighthouse@13.6.0 "http://localhost:4173/$page" --quiet --chrome-flags="--headless=new" \
     --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$out/lh.json" >/dev/null 2>&1
