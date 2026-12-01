@@ -1,0 +1,81 @@
+package api
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/shopspring/decimal"
+
+	"que-apoios-tenho/domain"
+	"que-apoios-tenho/rules/params"
+)
+
+func TestEvaluateTotalsAndDefaults(t *testing.T) {
+	zero := 0
+	in := HouseholdInput{
+		Adults: []PersonInput{{ID: "a", AgeOn31Dec: 25, IncomeCatA: decimal.NewFromInt(20000), PriorYearsWithABIncome: &zero}},
+		Housing: HousingInput{Tenure: "buying", Purchase: &PurchaseInput{
+			Price: decimal.NewFromInt(300000), FirstOwnPermanentHome: true,
+		}},
+	}
+	resp, err := Evaluate(in, params.MustDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.Year != 2026 {
+		t.Errorf("default year = %d", resp.Year)
+	}
+	if !resp.TotalAnnual.Max.Equal(decimal.NewFromInt(2248)) {
+		t.Errorf("annual total %+v", resp.TotalAnnual)
+	}
+	if !resp.TotalOneOff.Max.Equal(decimal.RequireFromString("12941.96")) {
+		t.Errorf("one-off total %+v", resp.TotalOneOff)
+	}
+	if resp.Disclaimer == "" || resp.RulesLastVerified == "" {
+		t.Error("disclaimer / last verified missing")
+	}
+	b, err := json.Marshal(resp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"rule_id":"irs_jovem"`) {
+		t.Error("json shape")
+	}
+}
+
+func TestEvaluateErrors(t *testing.T) {
+	if _, err := Evaluate(HouseholdInput{Year: 1990, Adults: []PersonInput{{AgeOn31Dec: 30}}}, params.MustDefault()); err == nil {
+		t.Error("unknown year should fail")
+	}
+}
+
+func TestValidate(t *testing.T) {
+	neg := -1
+	bad := map[string]HouseholdInput{
+		"no adults":   {},
+		"age":         {Adults: []PersonInput{{AgeOn31Dec: 200}}},
+		"neg income":  {Adults: []PersonInput{{IncomeCatA: decimal.NewFromInt(-1)}}},
+		"neg years":   {Adults: []PersonInput{{PriorYearsWithABIncome: &neg}}},
+		"dup id":      {Adults: []PersonInput{{ID: "x"}, {ID: "x"}}},
+		"tenure":      {Adults: []PersonInput{{}}, Housing: HousingInput{Tenure: "castle"}},
+		"neg price":   {Adults: []PersonInput{{}}, Housing: HousingInput{Purchase: &PurchaseInput{Price: decimal.NewFromInt(-1)}}},
+		"ghost buyer": {Adults: []PersonInput{{ID: "a"}}, Housing: HousingInput{Purchase: &PurchaseInput{BuyerIDs: []string{"b"}}}},
+	}
+	for name, in := range bad {
+		if err := in.Validate(); err == nil {
+			t.Errorf("%s: expected error", name)
+		}
+	}
+}
+
+func TestToDomain(t *testing.T) {
+	in := HouseholdInput{Year: 2026, Adults: []PersonInput{{}, {ID: "x"}}, Children: []ChildInput{{Age: 3}}}
+	h := in.ToDomain()
+	if h.Adults[0].ID != "adult1" || h.Adults[1].ID != "x" || h.Children[0].Age != 3 {
+		t.Errorf("%+v", h)
+	}
+	if h.Housing.Purchase != nil || h.Housing.Tenure != domain.Tenure("") {
+		t.Error("housing")
+	}
+}

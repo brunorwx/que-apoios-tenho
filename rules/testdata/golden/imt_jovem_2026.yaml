@@ -1,0 +1,105 @@
+# Golden cases for IMT + IS jovem, 2026. Expected values computed by hand from
+# CIMT art. 17.º n.º 1 a) and b) (escalões Lei 73-A/2025) and IS 0,8 %.
+# IMT_a(V) for 330 539 < V ≤ 660 982 = 330 539 × 3,8361 % + 8 % × (V − 330 539)
+#   where 330 539 × 0,038361 = 12 679,806579.
+# One-off values, exact to the cent.
+rule: imt_jovem
+year: 2026
+cases:
+  - name: 300 000, one buyer aged 30, full exemption
+    # IMT_a = 198 347 × 1,7274 % + 7 % × 101 653 = 3 426,25 + 7 115,71 = 10 541,96
+    # IS = 0,8 % × 300 000 = 2 400
+    household:
+      adults: [{ id: a, age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "12941.96", max: "12941.96", reasons: [buyer_age_ok, full_exemption] }
+
+  - name: exactly at the full-exemption limit 330 539
+    # V is inside the 7 % band, so art. 17.º n.º 3 splits at 198 347:
+    # IMT_a = 3 426,246078 + 7 % × 132 192 = 12 679,69; IS = 2 644,31.
+    # (One euro above, the split uses the published 3,8361 % average -> 12 679,81:
+    # a 12-cent artefact of the rounded official average rates.)
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 330539, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.00", max: "15324.00", reasons: [full_exemption] }
+
+  - name: one euro above full-exemption limit is partial, same saving
+    # IMT_a = 12 679,89; IMT_b = 0,08; IS saved = 2 644,31 (deduction capped)
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 330540, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.12", max: "15324.12", reasons: [partial_exemption], near_miss: price_near_full_exemption }
+
+  - name: 400 000 partial exemption
+    # IMT_a = 12 679,81 + 5 556,88 = 18 236,69; IMT_b = 5 556,88 -> 12 679,81; IS 2 644,31
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.12", max: "15324.12", reasons: [partial_exemption] }
+
+  - name: exactly at the partial limit 660 982
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 660982, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.12", max: "15324.12", reasons: [partial_exemption] }
+
+  - name: one euro above the partial limit gets nothing, near miss
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 660983, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [price_above_limit], near_miss: price_near_partial_limit }
+
+  - name: cheap home is IMT-exempt for anyone, saving is only IS
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 106000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "848", max: "848", reasons: [imt_exempt_anyway] }
+
+  - name: buyer turns 36 this year is likely (deed before birthday)
+    household:
+      adults: [{ age_on_31_dec: 36 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: likely, min: "0", max: "12941.96", reasons: [buyer_age_borderline] }
+
+  - name: buyer aged 37 is not eligible
+    household:
+      adults: [{ age_on_31_dec: 37 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_age_above_max] }
+
+  - name: not the first own permanent home
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: false } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [not_first_home] }
+
+  - name: couple 30 and 40 — half the saving
+    household:
+      adults: [{ id: a, age_on_31_dec: 30 }, { id: b, age_on_31_dec: 40 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "6470.98", max: "6470.98", reasons: [buyer_age_ok, buyer_age_above_max, split_between_buyers] }
+
+  - name: couple both 30, limits on whole value
+    household:
+      adults: [{ id: a, age_on_31_dec: 30 }, { id: b, age_on_31_dec: 29 }]
+      housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } }
+    expect: { status: eligible, min: "15324.12", max: "15324.12", reasons: [split_between_buyers] }
+
+  - name: only the named buyer counts
+    household:
+      adults: [{ id: a, age_on_31_dec: 45 }, { id: b, age_on_31_dec: 30 }]
+      housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true, buyer_ids: [b] } }
+    expect: { status: eligible, min: "12941.96", max: "12941.96" }
+
+  - name: dependent buyer is not eligible
+    household:
+      adults: [{ age_on_31_dec: 24, irs_dependent: true }]
+      housing: { tenure: buying, purchase: { price: 200000, first_own_permanent_home: true } }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [buyer_dependent] }
+
+  - name: renting does not apply
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      housing: { tenure: renting }
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [not_buying] }

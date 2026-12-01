@@ -1,0 +1,132 @@
+package rules_test
+
+import (
+	"math/rand/v2"
+	"testing"
+
+	"github.com/shopspring/decimal"
+
+	"que-apoios-tenho/domain"
+	"que-apoios-tenho/rules"
+	"que-apoios-tenho/rules/params"
+)
+
+const propertyRuns = 2000
+
+func randomHousehold(r *rand.Rand, year int) domain.Household {
+	n := 1 + r.IntN(3)
+	h := domain.Household{Year: year}
+	for i := range n {
+		var prior *int
+		if r.IntN(4) > 0 {
+			v := r.IntN(14)
+			prior = &v
+		}
+		h.Adults = append(h.Adults, domain.Person{
+			ID:                     string(rune('a' + i)),
+			AgeOn31Dec:             18 + r.IntN(50),
+			IsIRSDependent:         r.IntN(8) == 0,
+			IncomeCatA:             decimal.NewFromInt(int64(r.IntN(4) * r.IntN(40000))),
+			IncomeCatB:             decimal.NewFromInt(int64(r.IntN(2) * r.IntN(60000))),
+			IncomePension:          decimal.NewFromInt(int64(r.IntN(2) * r.IntN(20000))),
+			PriorYearsWithABIncome: prior,
+		})
+	}
+	tenures := []domain.Tenure{domain.TenureBuying, domain.TenureRenting, domain.TenureOwner, domain.TenureOther}
+	h.Housing.Tenure = tenures[r.IntN(len(tenures))]
+	if h.Housing.Tenure == domain.TenureBuying {
+		h.Housing.Purchase = &domain.Purchase{
+			Price:                 decimal.NewFromInt(int64(r.IntN(900000))),
+			FirstOwnPermanentHome: r.IntN(5) > 0,
+		}
+	}
+	return h
+}
+
+// Every rule, every year, random households: never panics (all param keys
+// exist), estimates are non-negative and min ≤ max, statuses agree with value.
+func TestPropertyRanges(t *testing.T) {
+	set := params.MustDefault()
+	r := rand.New(rand.NewPCG(1, 2))
+	for _, year := range set.Years() {
+		for range propertyRuns {
+			h := randomHousehold(r, year)
+			results, err := rules.Evaluate(h, set)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, res := range results {
+				e := res.AnnualEUR
+				if e.Min.Sign() < 0 || e.Min.GreaterThan(e.Max) {
+					t.Fatalf("%s: bad range %+v for %+v", res.RuleID, e, h)
+				}
+				if res.Status == domain.StatusNotEligible && !e.IsZero() {
+					t.Fatalf("%s: not eligible but estimate %+v", res.RuleID, e)
+				}
+				if len(res.Reasons) == 0 || len(res.SourceRefs) == 0 {
+					t.Fatalf("%s: result without reasons or sources", res.RuleID)
+				}
+			}
+		}
+	}
+}
+
+// IRS Jovem: the saving never exceeds the IRS due without the exemption.
+// (Monotonicity in income does NOT hold under the current art. 70.º mínimo de
+// existência approximation — see docs/modelling.md.)
+func TestPropertyIRSJovemBounded(t *testing.T) {
+	set := params.MustDefault()
+	p, _ := set.ForYear(2026)
+	rule, _ := rules.ByID("irs_jovem")
+	table := p.Brackets("irs.general_rates")
+	ded := p.Dec("ias").Mul(p.Dec("irs.cat_a_deduction_ias_factor"))
+	zero := 0
+	step := decimal.NewFromInt(250)
+	for income := decimal.Zero; income.LessThan(decimal.NewFromInt(120000)); income = income.Add(step) {
+		h := domain.Household{Year: 2026, Adults: []domain.Person{{ID: "a", AgeOn31Dec: 25, IncomeCatA: income, PriorYearsWithABIncome: &zero}}}
+		got := rule.Evaluate(h, p).AnnualEUR.Max
+		taxable := domain.MaxDec(income.Sub(ded), decimal.Zero)
+		if bound := table.Tax(taxable).Ceil(); got.GreaterThan(bound) {
+			t.Fatalf("income %s: saving %s > IRS due %s", income, got, bound)
+		}
+	}
+}
+
+// IMT jovem: the saving never exceeds what a non-young buyer would pay.
+func TestPropertyIMTSavingBounded(t *testing.T) {
+	set := params.MustDefault()
+	p, _ := set.ForYear(2026)
+	rule, _ := rules.ByID("imt_jovem")
+	hpp := p.Brackets("imt.hpp")
+	isRate := p.Dec("is.rate_property_acquisition")
+	r := rand.New(rand.NewPCG(3, 4))
+	for range propertyRuns {
+		price := decimal.NewFromInt(int64(r.IntN(800000)))
+		h := domain.Household{Year: 2026, Adults: []domain.Person{{ID: "a", AgeOn31Dec: 30}},
+			Housing: domain.Housing{Tenure: domain.TenureBuying, Purchase: &domain.Purchase{Price: price, FirstOwnPermanentHome: true}}}
+		got := rule.Evaluate(h, p).AnnualEUR.Max
+		bound := domain.RoundCents(hpp.Tax(price)).Add(domain.RoundCents(isRate.Mul(price)))
+		if got.GreaterThan(bound) {
+			t.Fatalf("price %s: saving %s > tax due %s", price, got, bound)
+		}
+	}
+}
+
+func TestEvaluateUnknownYear(t *testing.T) {
+	if _, err := rules.Evaluate(domain.Household{Year: 1990}, params.MustDefault()); err == nil {
+		t.Error("expected error")
+	}
+	if _, ok := rules.ByID("nope"); ok {
+		t.Error("ByID(nope)")
+	}
+}
+
+func TestNoAdultsNeedsMoreInfo(t *testing.T) {
+	p, _ := params.MustDefault().ForYear(2026)
+	for _, r := range rules.All() {
+		h := domain.Household{Year: 2026, Housing: domain.Housing{Tenure: domain.TenureBuying, Purchase: &domain.Purchase{Price: decimal.NewFromInt(1), FirstOwnPermanentHome: true, BuyerIDs: []string{"ghost"}}}}
+		if got := r.Evaluate(h, p).Status; got != domain.StatusNeedMoreInfo {
+			t.Errorf("%s: status %s, want need_more_info", r.ID(), got)
+		}
+	}
+}

@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: test (race, includes golden + no-magic-numbers lint)
+        run: go test -race ./...
+      - name: coverage gate (rules/ ≥ 90 %)
+        run: |
+          go test -coverpkg=./rules/... -coverprofile=cover.out ./rules/...
+          total=$(go tool cover -func=cover.out | awk '/^total:/ {sub("%","",$3); print $3}')
+          echo "rules/ coverage: ${total}%"
+          awk -v t="$total" 'BEGIN { exit (t >= 90) ? 0 : 1 }'
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest

@@ -1,0 +1,209 @@
+# Parameters for evaluation year 2026. Data only: formulas live in rules/benefits.
+# Every entry carries value, unit, validity, source and verification date.
+# verification: official  -> read on diariodarepublica.pt / info.portaldasfinancas.gov.pt / gov.pt
+#               secondary -> only confirmed by non-official sources; must be upgraded before v1
+#               model     -> modelling assumption of this project, not a legal value
+year: 2026
+
+scalars:
+  ias:
+    value: "537.13"
+    unit: EUR/month
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Portaria n.º 480-A/2025/1, de 30 de dezembro
+    source_url: https://info.portaldasfinancas.gov.pt/pt/atualidades/legislativa/Paginas/Portaria_480_A_2025_1.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.cat_a_deduction_ias_factor:
+    value: "8.54"
+    unit: multiple of IAS
+    valid_from: 2025-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 25.º n.º 1 a) (redação Lei n.º 45-A/2024)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs25.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.cat_b_coefficient_art151:
+    value: "0.75"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 31.º n.º 1 b) (atividades da tabela do art. 151.º)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs31.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.minimo_existencia_floor:
+    value: "12880"
+    unit: EUR/year
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 70.º n.º 1 (maior entre 12 880 € e 1,5 × 14 × IAS)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.minimo_existencia_ias_factor:
+    value: "21"
+    unit: multiple of IAS (1,5 × 14)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 70.º n.º 1
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs_jovem.max_age:
+    value: "35"
+    unit: years (age on 31 Dec of the income year)
+    valid_from: 2025-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 12.º-B n.º 1
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs_jovem.max_years:
+    value: "10"
+    unit: years of income
+    valid_from: 2025-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 12.º-B n.º 1 e n.º 3
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs_jovem.cap_ias_factor:
+    value: "55"
+    unit: multiple of IAS (annual exempt income cap)
+    valid_from: 2025-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 12.º-B n.º 5
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  imt_jovem.max_age:
+    value: "35"
+    unit: years (age at the date of the deed)
+    valid_from: 2024-08-01
+    valid_to: 2026-12-31
+    source: Código do IMT, art. 9.º n.º 2 (redação DL n.º 48-A/2024)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt9.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  imt_jovem.ownership_lookback_years:
+    value: "3"
+    unit: years without owning residential property
+    valid_from: 2024-08-01
+    valid_to: 2026-12-31
+    source: Código do IMT, art. 9.º n.º 3
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt9.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  is.rate_property_acquisition:
+    value: "0.008"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    # SOURCE: Tabela Geral do Imposto do Selo, verba 1.1. The AT pages for the
+    # CIS returned 404 on 2026-12-01; rate confirmed only by secondary sources.
+    source: Tabela Geral do Imposto do Selo, verba 1.1; dedução jovem no art. 7.º-A CIS
+    source_url: https://www.literaciafinanceira.pt/artigos/imt-jovem
+    verified_on: 2026-12-01
+    verification: secondary
+
+  model.estimate_margin:
+    value: "0.10"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Modelling assumption. Widens tax-saving ranges to cover deductions à coleta and joint filing that the questionnaire does not collect.
+    source_url: docs/modelling.md
+    verified_on: 2026-12-01
+    verification: model
+
+  model.near_miss_ratio:
+    value: "0.10"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Modelling assumption. A value within this fraction of a threshold is shown as a near miss.
+    source_url: docs/modelling.md
+    verified_on: 2026-12-01
+    verification: model
+
+brackets:
+  irs.general_rates:
+    unit: fraction of rendimento coletável
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    # SOURCE: DL 212/2026 (published 2026-11-04) lowers the rates of the first six
+    # brackets "aos rendimentos obtidos em 2026, produzindo efeitos desde 1 de janeiro".
+    source: Código do IRS, art. 68.º n.º 1 (redação DL n.º 212/2026, de 4 de novembro)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { up_to: "8342",  rate: "0.1220", average: "0.12200" }
+      - { up_to: "12587", rate: "0.1520", average: "0.13212" }
+      - { up_to: "17838", rate: "0.2070", average: "0.15416" }
+      - { up_to: "23089", rate: "0.2360", average: "0.17277" }
+      - { up_to: "29397", rate: "0.3060", average: "0.20136" }
+      - { up_to: "43090", rate: "0.3460", average: "0.24732" }
+      - { up_to: "46566", rate: "0.4310", average: "0.26103" }
+      - { up_to: "86634", rate: "0.4460", average: "0.34658" }
+      - { rate: "0.4800" }
+
+  imt.hpp:
+    unit: fraction of the taxable value
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Código do IMT, art. 17.º n.º 1 a) — habitação própria e permanente (escalões Lei n.º 73-A/2025)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt17.aspx
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { up_to: "106346",  rate: "0",     average: "0" }
+      - { up_to: "145470",  rate: "0.02",  average: "0.005379" }
+      - { up_to: "198347",  rate: "0.05",  average: "0.017274" }
+      - { up_to: "330539",  rate: "0.07",  average: "0.038361" }
+      - { up_to: "660982",  rate: "0.08" }
+      - { up_to: "1150853", rate: "0.06",  flat: true }
+      - { rate: "0.075", flat: true }
+
+  imt.hpp_young:
+    unit: fraction of the taxable value
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    # The 1.º escalão upper limit of this table is also the full-exemption limit
+    # of CIMT art. 9.º n.º 2 and the IS deduction limit (CIS art. 7.º-A).
+    source: Código do IMT, art. 17.º n.º 1 b) — habitação própria e permanente, regime jovem (art. 9.º n.os 2 a 5)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt17.aspx
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { up_to: "330539",  rate: "0",     average: "0" }
+      - { up_to: "660982",  rate: "0.08" }
+      - { up_to: "1150853", rate: "0.06",  flat: true }
+      - { rate: "0.075", flat: true }
+
+steps:
+  irs_jovem.exemption_by_year:
+    unit: fraction of category A/B income exempt, by year of income
+    valid_from: 2025-01-01
+    valid_to: 2026-12-31
+    source: Código do IRS, art. 12.º-B n.º 5 a) a d)
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx
+    verified_on: 2026-12-01
+    verification: official
+    rows:
+      - { from: 1, to: 1,  value: "1.00" }
+      - { from: 2, to: 4,  value: "0.75" }
+      - { from: 5, to: 7,  value: "0.50" }
+      - { from: 8, to: 10, value: "0.25" }

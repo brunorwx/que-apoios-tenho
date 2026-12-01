@@ -1,0 +1,17 @@
+# Example household: a young couple buying their first home in 2026.
+year: 2026
+municipality: "1106"  # Lisboa (INE)
+adults:
+  - id: ana
+    age_on_31_dec: 27
+    income_cat_a: 24000
+    prior_years_with_ab_income: 2
+  - id: rui
+    age_on_31_dec: 36
+    income_cat_b: 18000
+    prior_years_with_ab_income: 8
+housing:
+  tenure: buying
+  purchase:
+    price: 345000
+    first_own_permanent_home: true
