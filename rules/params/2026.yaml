@@ -56,6 +56,56 @@ scalars:
     verified_on: 2026-12-01
     verification: official
 
+  irs.minimo_existencia_l_factor:
+    value: "3.60"
+    unit: "divisor in L = VR − k/3,60 + limite 1.º escalão/3,60"
+    valid_from: 2024-01-01
+    valid_to: 2026-12-31
+    source: "Código do IRS, art. 70.º n.º 3 (redação Lei 82/2023)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.minimo_existencia_slope_in:
+    value: "2.60"
+    unit: "multiplier of (rendimentos brutos − VR)"
+    valid_from: 2024-01-01
+    valid_to: 2026-12-31
+    source: "Código do IRS, art. 70.º n.º 2 b)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.minimo_existencia_slope_out:
+    value: "1.35"
+    unit: "multiplier of (rendimentos brutos − L)"
+    valid_from: 2024-01-01
+    valid_to: 2026-12-31
+    source: "Código do IRS, art. 70.º n.º 2 c) (redação Lei 34/2024)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.minimo_existencia_exclusion_ias_factor:
+    value: "30.8"
+    unit: "multiple of IAS per taxpayer (2,2 × 14) above which there is no abatement"
+    valid_from: 2024-01-01
+    valid_to: 2026-12-31
+    source: "Código do IRS, art. 70.º n.º 4 a)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs70.aspx
+    verified_on: 2026-12-01
+    verification: official
+
+  irs.despesas_gerais_limit:
+    value: "250"
+    unit: "EUR per taxpayer (dedução à coleta, 35 % of invoices)"
+    valid_from: 2024-01-01
+    valid_to: 2026-12-31
+    source: "Código do IRS, art. 78.º-B n.º 1 (redação DL 28/2019)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78b.aspx
+    verified_on: 2026-12-01
+    verification: official
+
   irs_jovem.max_age:
     value: "35"
     unit: years (age on 31 Dec of the income year)
@@ -107,16 +157,18 @@ scalars:
     verification: official
 
   is.rate_property_acquisition:
+    # SOURCE: verba 1.1 read on the AT TGIS page; CIS art. 7.º-A (added by
+    # DL 48-A/2024) gives young buyers a deduction of verba 1.1 applied to the
+    # 1.º escalão limit of CIMT art. 17.º n.º 1 b), reduced proportionally for
+    # partial shares (n.º 2).
     value: "0.008"
     unit: fraction
-    valid_from: 2026-01-01
+    valid_from: 2024-08-01
     valid_to: 2026-12-31
-    # SOURCE: Tabela Geral do Imposto do Selo, verba 1.1. The AT pages for the
-    # CIS returned 404 on 2026-12-01; rate confirmed only by secondary sources.
-    source: Tabela Geral do Imposto do Selo, verba 1.1; dedução jovem no art. 7.º-A CIS
-    source_url: https://www.literaciafinanceira.pt/artigos/imt-jovem
+    source: "Tabela Geral do Imposto do Selo, verba 1.1; CIS art. 7.º-A (DL n.º 48-A/2024)"
+    source_url: https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/Pages/ccod-selo-tabgiselo.aspx
     verified_on: 2026-12-01
-    verification: secondary
+    verification: official
 
   model.estimate_margin:
     value: "0.10"
@@ -320,25 +372,26 @@ scalars:
     verified_on: 2026-12-01
     verification: official
 
-  garantia_infancia.income_limit:
-    value: "2495.37"
-    unit: EUR/year (rendimento de referência)
+  garantia_infancia.income_ias_factor:
+    # SOURCE: Guia Prático Garantia para a Infância — rendimento de referência
+    # inferior a 0,35 × IAS × 14, with the IAS of the income reference year
+    # (same basis as the abono escalão: abono.reference_ias).
+    value: "0.35"
+    unit: multiple of IAS × 14
     valid_from: 2026-01-01
     valid_to: 2026-12-31
-    source: "Guia Prático Abono de Família, D1 nota (1): 0,35 × IAS × 14 com o IAS do ano dos rendimentos (2024: 509,26 €)"
-    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
+    source: "Guia Prático Garantia para a Infância (SS), C e D1"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z745z00j4kl2yl81nyy2v
     verified_on: 2026-12-01
     verification: official
 
   garantia_infancia.monthly_guaranteed:
-    # SOURCE: derived from the table row '1.º escalão + garantia para a infância' (127,33 € = 1 527,96 €/year).
-    # VERIFY against the Guia Prático Garantia para a Infância.
     value: "127.33"
-    unit: EUR/month per child
+    unit: EUR/month per child (abono + garantia)
     valid_from: 2026-01-01
     valid_to: 2026-12-31
-    source: "Guia Prático Majorações do Abono de Família, Situação 1: 1.º escalão + garantia para a infância (> 36 meses)"
-    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
+    source: "Guia Prático Garantia para a Infância (SS), D1: valor total de 127,33 € (abono + garantia)"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z745z00j4kl2yl81nyy2v
     verified_on: 2026-12-01
     verification: official
 

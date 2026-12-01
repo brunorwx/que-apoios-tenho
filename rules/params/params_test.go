@@ -41,15 +41,15 @@ func TestDefaultLoadsAndValidates(t *testing.T) {
 	}
 }
 
-// TestSecondaryParamsAreListed keeps the list of params that still need an
-// official source visible; v1 must make it empty.
-func TestSecondaryParamsAreListed(t *testing.T) {
+// TestNoSecondaryParams: v1 requires every parameter to come from an official
+// source (or be an explicit modelling assumption).
+func TestNoSecondaryParams(t *testing.T) {
 	set := MustDefault()
 	for _, year := range set.Years() {
 		y, _ := set.ForYear(year)
 		for _, k := range y.Keys() {
 			if m, _ := y.Meta(k); m.Verification == VerificationSecondary {
-				t.Logf("%d %s: only secondary sources — VERIFY before v1", year, k)
+				t.Errorf("%d %s: only secondary sources — verify against an official source", year, k)
 			}
 		}
 	}

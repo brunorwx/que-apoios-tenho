@@ -111,3 +111,19 @@ cases:
       children: [{ age: 1 }]
       prior_year_income: 7316
     expect: { status: eligible, min: "1939.80", max: "1939.80" }
+
+  - name: Garantia para a Infância just below 0,35 × IAS 2025 × 14 = 2 560,25
+    # 5 120 / 2 = 2 560 < 2 560,25 → 127,33 × 12 + 75,13 = 1 603,09
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      children: [{ age: 8 }]
+      prior_year_income: 5120
+    expect: { status: eligible, min: "1603.09", max: "1603.09", reasons: [garantia_infancia] }
+
+  - name: just above the Garantia para a Infância limit
+    # 5 122 / 2 = 2 561 → 1.º escalão without GI: 75,13 × 13 = 976,69
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+      children: [{ age: 8 }]
+      prior_year_income: 5122
+    expect: { status: eligible, min: "976.69", max: "976.69" }

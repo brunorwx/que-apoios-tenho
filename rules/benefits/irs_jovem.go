@@ -14,22 +14,28 @@ import (
 // 31 Dec of the income year who are not dependents, during their first 10
 // years of income. Income reference year = evaluation year.
 //
-// Estimate: tax saved = IRS(taxable) − IRS(taxable − exempt), computed with the
-// art. 68.º table, as a range between two scenarios (with and without the art.
-// 70.º mínimo de existência), the low end reduced by model.estimate_margin to
-// cover deductions à coleta and joint filing that we do not collect.
+// Estimate: tax saved = IRS(taxable − abatement) − IRS(taxable − exempt −
+// abatement), with the art. 68.º table, the art. 70.º mínimo de existência
+// abatement and the art. 78.º-B general expenses deduction. The low end is
+// reduced by model.estimate_margin to cover other deductions à coleta and
+// joint filing, which we do not collect.
 type IRSJovem struct{}
 
 const (
-	keyIRSRates          = "irs.general_rates"
-	keyIRSCatADedFactor  = "irs.cat_a_deduction_ias_factor"
-	keyIRSCatBCoef       = "irs.cat_b_coefficient_art151"
-	keyIRSMinimoFloor    = "irs.minimo_existencia_floor"
-	keyIRSMinimoFactor   = "irs.minimo_existencia_ias_factor"
-	keyIRSJovemMaxAge    = "irs_jovem.max_age"
-	keyIRSJovemMaxYears  = "irs_jovem.max_years"
-	keyIRSJovemCapFactor = "irs_jovem.cap_ias_factor"
-	keyIRSJovemSteps     = "irs_jovem.exemption_by_year"
+	keyIRSRates           = "irs.general_rates"
+	keyIRSCatADedFactor   = "irs.cat_a_deduction_ias_factor"
+	keyIRSCatBCoef        = "irs.cat_b_coefficient_art151"
+	keyIRSMinimoFloor     = "irs.minimo_existencia_floor"
+	keyIRSMinimoFactor    = "irs.minimo_existencia_ias_factor"
+	keyIRSMinimoLFactor   = "irs.minimo_existencia_l_factor"
+	keyIRSMinimoSlopeIn   = "irs.minimo_existencia_slope_in"
+	keyIRSMinimoSlopeOut  = "irs.minimo_existencia_slope_out"
+	keyIRSMinimoExclusion = "irs.minimo_existencia_exclusion_ias_factor"
+	keyIRSDespesasGerais  = "irs.despesas_gerais_limit"
+	keyIRSJovemMaxAge     = "irs_jovem.max_age"
+	keyIRSJovemMaxYears   = "irs_jovem.max_years"
+	keyIRSJovemCapFactor  = "irs_jovem.cap_ias_factor"
+	keyIRSJovemSteps      = "irs_jovem.exemption_by_year"
 )
 
 func (IRSJovem) ID() string            { return "irs_jovem" }
@@ -177,8 +183,8 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 		})
 	} else if minimoMatters {
 		reasons = append(reasons, domain.Reason{
-			Code: "minimo_existencia_may_apply",
-			Text: "Com este rendimento o mínimo de existência pode reduzir o seu IRS, com ou sem IRS Jovem, por isso a poupança real pode ser diferente.",
+			Code: "minimo_existencia_applies",
+			Text: "O mínimo de existência já reduz o seu rendimento coletável, por isso a poupança com o IRS Jovem é menor.",
 			Ref:  keyIRSMinimoFloor,
 		})
 	}
@@ -196,8 +202,6 @@ func (IRSJovem) exemptBase(person domain.Person, p domain.Params) decimal.Decima
 // whether the mínimo de existência changes the result.
 func (r IRSJovem) estimate(person domain.Person, rate decimal.Decimal, p domain.Params) (domain.Range, bool) {
 	ias := p.Dec(keyIAS)
-	table := p.Brackets(keyIRSRates)
-
 	capEUR := ias.Mul(p.Dec(keyIRSJovemCapFactor))
 	exempt := domain.MinDec(r.exemptBase(person, p).Mul(rate), capEUR)
 
@@ -205,22 +209,57 @@ func (r IRSJovem) estimate(person domain.Person, rate decimal.Decimal, p domain.
 	taxable := person.IncomeCatA.Sub(dedA).Add(person.IncomeCatB.Mul(p.Dec(keyIRSCatBCoef)))
 	taxableAfter := domain.MaxDec(taxable.Sub(exempt), decimal.Zero)
 
-	taxFull := table.Tax(taxable)
-	taxAfter := table.Tax(taxableAfter)
-	plain := taxFull.Sub(taxAfter)
-
-	// Mínimo de existência (CIRS art. 70.º), approximated as "net income after
-	// IRS cannot fall below the reference value". Applies when income is
-	// predominantly category A (or pensions).
-	withMinimo := plain
-	if person.IncomeCatA.Add(person.IncomePension).GreaterThanOrEqual(person.IncomeCatB) {
-		minimo := domain.MaxDec(p.Dec(keyIRSMinimoFloor), ias.Mul(p.Dec(keyIRSMinimoFactor)))
-		gross := person.IncomeCatA.Add(person.IncomeCatB)
-		withMinimo = capByMinimo(taxFull, gross, minimo).Sub(capByMinimo(taxAfter, gross.Sub(exempt), minimo))
-	}
-	return widen(plain, withMinimo, p), !withMinimo.Equal(plain)
+	// The mínimo de existência abatement depends on gross income, which
+	// includes exempt income (art. 70.º n.º 5 a)), so it is the same with and
+	// without IRS Jovem.
+	abat := minimoAbatement(person, dedA, p)
+	saving := r.netIRS(taxable.Sub(abat), p).Sub(r.netIRS(taxableAfter.Sub(abat), p))
+	saving = domain.MaxDec(saving, decimal.Zero)
+	margin := p.Dec(keyEstimateMargin)
+	return domain.Range{Min: saving.Mul(decimal.NewFromInt(1).Sub(margin)), Max: saving}, abat.Sign() > 0
 }
 
-func capByMinimo(tax, gross, minimo decimal.Decimal) decimal.Decimal {
-	return domain.MaxDec(decimal.Zero, domain.MinDec(tax, gross.Sub(minimo)))
+// netIRS is the art. 68.º tax on a rendimento coletável, minus the general
+// family expenses deduction à coleta (art. 78.º-B), assumed fully used.
+func (IRSJovem) netIRS(coletavel decimal.Decimal, p domain.Params) decimal.Decimal {
+	tax := p.Brackets(keyIRSRates).Tax(domain.MaxDec(coletavel, decimal.Zero))
+	return domain.MaxDec(tax.Sub(p.Dec(keyIRSDespesasGerais)), decimal.Zero)
+}
+
+// minimoAbatement is the CIRS art. 70.º n.os 2–4 abatement for one taxpayer
+// filing alone, with income predominantly from employment or pensions.
+//
+//	VR = max(floor, 1,5 × 14 × IAS); k = despesas gerais limit / 1.º escalão rate
+//	L  = VR − k / 3,60 + 1.º escalão limit / 3,60
+//	G ≤ VR:      VR − (ded + k)
+//	VR < G ≤ L:  VR − 2,60 × (G − VR) − (ded + k)
+//	G > L:       L − 1.º escalão limit − 1,35 × (G − L) − ded
+//
+// clamped to [0, G − ded]; zero when G > 2,2 × 14 × IAS.
+func minimoAbatement(person domain.Person, ded decimal.Decimal, p domain.Params) decimal.Decimal {
+	if person.IncomeCatA.Add(person.IncomePension).LessThan(person.IncomeCatB) {
+		return decimal.Zero
+	}
+	ias := p.Dec(keyIAS)
+	gross := person.IncomeCatA.Add(person.IncomeCatB).Add(person.IncomePension)
+	if gross.GreaterThan(ias.Mul(p.Dec(keyIRSMinimoExclusion))) {
+		return decimal.Zero
+	}
+	table := p.Brackets(keyIRSRates)
+	vr := domain.MaxDec(p.Dec(keyIRSMinimoFloor), ias.Mul(p.Dec(keyIRSMinimoFactor)))
+	k := p.Dec(keyIRSDespesasGerais).Div(table[0].Rate)
+	lFactor := p.Dec(keyIRSMinimoLFactor)
+	lim1 := table.FirstLimit()
+	l := vr.Sub(k.Div(lFactor)).Add(lim1.Div(lFactor))
+
+	var abat decimal.Decimal
+	switch {
+	case gross.LessThanOrEqual(vr):
+		abat = vr.Sub(ded.Add(k))
+	case gross.LessThanOrEqual(l):
+		abat = vr.Sub(p.Dec(keyIRSMinimoSlopeIn).Mul(gross.Sub(vr))).Sub(ded.Add(k))
+	default:
+		abat = l.Sub(lim1).Sub(p.Dec(keyIRSMinimoSlopeOut).Mul(gross.Sub(l))).Sub(ded)
+	}
+	return domain.MaxDec(decimal.Zero, domain.MinDec(abat, gross.Sub(ded)))
 }

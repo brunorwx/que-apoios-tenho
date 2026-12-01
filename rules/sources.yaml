@@ -18,12 +18,12 @@ sources:
     url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz
     sha256: 0f90eec81e09dd47e1f215e53c1fa98f62ca53e1e7c5b8207bf0827b67410545
     verified_on: 2026-12-01
-    params: [abono.monthly_amounts, abono.escalao_ias_factors, abono.reference_ias, garantia_infancia.income_limit, rmmg]
+    params: [abono.monthly_amounts, abono.escalao_ias_factors, abono.reference_ias, rmmg]
   - id: ss-guia-majoracoes-abono
     url: https://www.seg-social.pt/ptss/pssd/documento/cmc20n3ls00rakl2y86kfmthu
     sha256: 5e2ac02f34f3660f0704f8d2fe2903999b16a83f761f0b33288bf739747f98d7
     verified_on: 2026-12-01
-    params: [abono.young_siblings_bonus, abono.monoparental_increase, garantia_infancia.monthly_guaranteed]
+    params: [abono.young_siblings_bonus, abono.monoparental_increase]
   - id: dr-dl-44-2024
     url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
     sha256: 5eeb52148dee0dde6ca7473d3303a52f8ae12bcf7ab96237ecb98c3a9d08b8e2
@@ -34,3 +34,8 @@ sources:
     sha256: 6499ed0904f317fdd7bd8e22c1654d5f71a4512d8436df8d43dd9211109f30a2
     verified_on: 2026-12-01
     params: [irs.general_rates]
+  - id: ss-guia-garantia-infancia
+    url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z745z00j4kl2yl81nyy2v
+    sha256: f2771ba2008b4edd517bdcd0231e286bcb163a995b7cd481456f618c2b0f35fb
+    verified_on: 2026-12-01
+    params: [garantia_infancia.monthly_guaranteed, garantia_infancia.income_ias_factor, garantia_infancia.max_age]

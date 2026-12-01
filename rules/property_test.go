@@ -193,3 +193,20 @@ func TestPropertyMeansTestedMonotonic(t *testing.T) {
 		}
 	}
 }
+
+// IRS Jovem: with the exact art. 70.º abatement, the saving never decreases
+// as category A income grows (first year, 100 %).
+func TestPropertyIRSJovemMonotonic(t *testing.T) {
+	p, _ := params.MustDefault().ForYear(2026)
+	rule, _ := rules.ByID("irs_jovem")
+	zero := 0
+	prev := decimal.Zero
+	for income := decimal.Zero; income.LessThan(decimal.NewFromInt(120000)); income = income.Add(decimal.NewFromInt(100)) {
+		h := domain.Household{Year: 2026, Adults: []domain.Person{{ID: "a", AgeOn31Dec: 25, IncomeCatA: income, PriorYearsWithABIncome: &zero}}}
+		got := rule.Evaluate(h, p).AnnualEUR.Max
+		if got.LessThan(prev) {
+			t.Fatalf("saving fell from %s to %s at income %s", prev, got, income)
+		}
+		prev = got
+	}
+}

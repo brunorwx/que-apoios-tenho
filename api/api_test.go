@@ -26,7 +26,7 @@ func TestEvaluateTotalsAndDefaults(t *testing.T) {
 	if resp.Year != 2026 {
 		t.Errorf("default year = %d", resp.Year)
 	}
-	if !resp.TotalAnnual.Max.Equal(decimal.NewFromInt(2248)) {
+	if !resp.TotalAnnual.Max.Equal(decimal.NewFromInt(1998)) {
 		t.Errorf("annual total %+v", resp.TotalAnnual)
 	}
 	if !resp.TotalOneOff.Max.Equal(decimal.RequireFromString("12941.96")) {

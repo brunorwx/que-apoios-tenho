@@ -35,7 +35,7 @@ const (
 	keyAbFactors       = "abono.escalao_ias_factors"
 	keyAbAmounts       = "abono.monthly_amounts"
 	keyAbSiblingsBonus = "abono.young_siblings_bonus"
-	keyGIIncomeLimit   = "garantia_infancia.income_limit"
+	keyGIIncomeFactor  = "garantia_infancia.income_ias_factor"
 	keyGIMonthly       = "garantia_infancia.monthly_guaranteed"
 	keyGIMaxAge        = "garantia_infancia.max_age"
 
@@ -83,7 +83,7 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 			Label: "Pedir na Segurança Social Direta (Família > Abono de família)",
 			URL:   "https://www.seg-social.pt/ptss/pssd/menu/ajuda/guias-praticos",
 		},
-		SourceRefs: []domain.Source{p.Source(keyAbAmounts), p.Source(keyAbFactors), p.Source(keyAbRefIAS), p.Source(keyGIIncomeLimit)},
+		SourceRefs: []domain.Source{p.Source(keyAbAmounts), p.Source(keyAbFactors), p.Source(keyAbRefIAS), p.Source(keyGIMonthly)},
 	}
 	entitled, studying := r.entitledChildren(h, p)
 	if len(entitled) == 0 {
@@ -161,8 +161,8 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if best.garantia {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "garantia_infancia",
-			Text: fmt.Sprintf("Rendimento de referência abaixo de %s: inclui a Garantia para a Infância (pelo menos %s por mês por criança até aos 18 anos).", domain.FormatEUR(p.Dec(keyGIIncomeLimit)), domain.FormatEUR(p.Dec(keyGIMonthly))),
-			Ref:  keyGIIncomeLimit,
+			Text: fmt.Sprintf("Rendimento de referência abaixo de %s: inclui a Garantia para a Infância (pelo menos %s por mês por criança até aos 18 anos).", domain.FormatEUR(r.garantiaLimit(p)), domain.FormatEUR(p.Dec(keyGIMonthly))),
+			Ref:  keyGIIncomeFactor,
 		})
 	}
 	if len(studying) > 0 {
@@ -212,6 +212,11 @@ func (Abono) limits(p domain.Params) []decimal.Decimal {
 	return out
 }
 
+// garantiaLimit is 0,35 × IAS × 14 with the reference-year IAS.
+func (Abono) garantiaLimit(p domain.Params) decimal.Decimal {
+	return domain.RoundCents(p.Dec(keyGIIncomeFactor).Mul(p.Dec(keyAbRefIAS)).Mul(p.Dec(keyAbIASMonths)))
+}
+
 // escalao returns 1..len(limits)+1 for a reference income.
 func (r Abono) escalao(ref decimal.Decimal, p domain.Params) int {
 	limits := r.limits(p)
@@ -252,7 +257,7 @@ func (r Abono) compute(h domain.Household, entitled []domain.Child, income decim
 	if h.SingleParent {
 		mono = one.Add(p.Dec(keyAbMonoIncrease))
 	}
-	out.garantia = out.escalao == 1 && ref.LessThanOrEqual(p.Dec(keyGIIncomeLimit))
+	out.garantia = out.escalao == 1 && ref.LessThan(r.garantiaLimit(p))
 	for _, c := range entitled {
 		band := r.ageBand(c.Age, p)
 		amount, _ := lookupCol(p, keyAbAmounts, row, band)

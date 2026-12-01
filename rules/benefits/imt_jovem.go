@@ -18,10 +18,10 @@ import (
 // IS (verba 1.1) gets a deduction of the rate × the full-exemption limit.
 //
 // Couples / co-buyers: conditions are checked per buyer and the tax is split in
-// equal parts (CIMT art. 9.º n.º 4); the limits are compared with the whole
-// property value.
-// SOURCE: per-buyer split from CIMT art. 9.º n.º 4; "limits on the whole value"
-// confirmed only by secondary sources — VERIFY against the AT ofício-circulado.
+// equal parts (CIMT art. 9.º n.º 4, DL 48-A/2024). The rates and limits follow
+// the whole property value and apply to each buyer's share (CIMT art. 17.º
+// n.º 6 b)); the IS deduction limit is reduced proportionally to the share
+// (CIS art. 7.º-A n.º 2).
 //
 // Estimate (one-off): IMT under table a) − IMT under table b) + IS deduction,
 // times the share of eligible buyers. Assumes the price is ≥ the VPT.

@@ -24,20 +24,22 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 - Category B: simplified regime, coefficient 0,75 (art. 151.º professions);
   the exemption percentage is applied to the taxable category B income.
 - Pension income is ignored in the IRS Jovem calculation.
-- **Mínimo de existência (art. 70.º)** is approximated with the pre-2025 rule
-  "net income after IRS cannot fall below max(12 880 €, 1,5 × 14 × IAS)". The
-  range spans the scenarios with and without it. ⚠ VERIFY: art. 70.º was
-  redesigned in 2025. Under this approximation the saving is not monotonic in
-  income near the phase-out (about 42–45 k€ gross in year 1). Replace with the
-  exact current mechanism and add a monotonicity property test.
+- **Mínimo de existência (art. 70.º)** is modelled exactly as an abatement to
+  the rendimento coletável, with three bands (≤ VR, VR–L, > L) and no
+  abatement above 2,2 × 14 × IAS. Each person is modelled filing alone.
+  Gross income includes the exempt IRS Jovem income, so the abatement is the
+  same with and without the exemption.
+- Net IRS subtracts the 250 € general-expenses deduction (art. 78.º-B),
+  assumed fully used; other deductions à coleta are covered by the margin.
+  A property test checks the saving never falls as income rises.
 
 ## IMT + IS jovem estimate
 
 - The taxable value is the purchase price; if the VPT is higher, AT uses the VPT.
 - Co-buyers: conditions are checked per buyer and the tax is split in equal
-  parts (CIMT art. 9.º n.º 4). The limits are compared with the whole property
-  value. ⚠ VERIFY against the AT ofício-circulado: only secondary sources
-  confirm this so far.
+  parts (CIMT art. 9.º n.º 4). Rates follow the whole value and apply to each
+  share (art. 17.º n.º 6 b)); the IS deduction is reduced proportionally (CIS
+  art. 7.º-A n.º 2). All verified in the DL 48-A/2024 text.
 - A buyer whose age on 31 Dec is exactly max_age + 1 is "likely": they qualify
   only if the deed happens before their birthday.
 - At exactly 330 539 € the art. 17.º n.º 3 split uses the 198 347 € limit, while
@@ -73,9 +75,10 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
   aged exactly 36 or 72 months is placed in the older band.
 - Children aged 16–23 count only if they are studying, so the result is
   "likely".
-- Garantia para a Infância: the guaranteed amount of 127,33 €/month per child
-  is derived from the Majorações guide table. ⚠ VERIFY against the Guia
-  Prático Garantia para a Infância.
+- Garantia para a Infância: tops the abono up to 127,33 €/month in total per
+  child under 18. Applies when the reference income is < 0,35 × IAS × 14,
+  using the same reference-year IAS as the escalão (2025 → 2 560,25 €).
+  Both points are from the Guia Prático Garantia para a Infância.
 - The 4.º escalão bonus for 2 children uses 39,28 € (Majorações guide, matching
   its totals). The main guide prints 9,28 €.
 - Pré-natal and bonificação por deficiência are not modelled.
