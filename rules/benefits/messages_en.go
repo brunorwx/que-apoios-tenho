@@ -189,4 +189,9 @@ var messagesEN = map[string]string{
 	"Se a casa ficar numa zona histórica ou ARU (+%s) ou numa zona do interior (+%s), o apoio sobe; o intervalo inclui essa possibilidade. A câmara municipal sabe dizer-lhe.": "If the home is in a historic area or ARU (+%s) or an inland area (+%s), the support rises; the range includes that possibility. Your municipality can tell you.",
 	"Indicou que a casa não fica numa zona com acréscimo por localização.":                                                                                                     "You said the home is not in an area with a location increase.",
 	"Casas em zonas históricas, ARU (+%s) ou no interior (+%s) têm um acréscimo que aqui não contamos.":                                                                        "Homes in historic areas, ARUs (+%s) or inland areas (+%s) get an increase that is not counted here.",
+
+	// Porta 65+ renewals
+	"sem apoio":  "no support",
+	"%s por mês": "%s a month",
+	"Se renovar com o mesmo rendimento e renda: %s do 13.º ao 36.º mês (taxa de esforço %s) e %s do 37.º ao 60.º (%s).": "If you renew with the same income and rent: %s in months 13–36 (effort rate %s) and %s in months 37–60 (%s).",
 }

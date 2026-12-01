@@ -164,8 +164,15 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 - Any age. Eligible with an income drop above 20 % (declared by the user)
   or as a single-parent family.
 - Annual gross income ≤ the 6.º escalão (43 090 €), and RM ≤ 4 × RMR.
-- First year: rent − 35 % × gross monthly income, clamped to 50–200 €. Later
-  years use 40 % and 45 %; these are not modelled.
+- First year: rent − 35 % × gross monthly income, clamped to 50–200 €. The
+  estimate (and the totals) are this first year, which is what one applies
+  for now.
+- Renewals (art. 16.º-E n.º 3 b) and c)): 40 % in months 13–36 and 45 % in
+  months 37–60, with the same clamp. Shown as a reason, assuming the same
+  income and rent; renewals depend on meeting the conditions again.
+- Art. 16.º-F applies art. 13.º (majorações) to Porta 65+ "com as necessárias
+  adaptações", but its support is not a percentage of the rent, so we don't
+  apply them.
 - Not cumulative with Porta 65 Jovem: the total counts the larger.
 
 ## Garantia pública

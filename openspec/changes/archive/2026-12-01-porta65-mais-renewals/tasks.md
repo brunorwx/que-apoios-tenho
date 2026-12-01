@@ -1,0 +1,3 @@
+- [x] 1.1 Read art. 16.º-E (consolidated, DR); add the two effort rates
+- [x] 1.2 Renewal reason (shared clamp helper)
+- [x] 1.3 Test with hand-computed amounts (cap both years; floor then none)

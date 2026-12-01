@@ -715,6 +715,26 @@ scalars:
     verified_on: 2026-12-01
     verification: official
 
+  porta65_mais.effort_rate_months_13_36:
+    value: "0.40"
+    unit: "fraction of the gross monthly income (months 13–36)"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-E n.º 3 b)"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
+  porta65_mais.effort_rate_months_37_60:
+    value: "0.45"
+    unit: "fraction of the gross monthly income (months 37–60)"
+    valid_from: 2023-06-01
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 16.º-E n.º 3 c)"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+
   porta65_mais.min_monthly:
     value: "50"
     unit: "EUR/month"

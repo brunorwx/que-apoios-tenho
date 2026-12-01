@@ -14,12 +14,16 @@ import (
 // permanent home. Requirements: income ≤ 4 × renda máxima admitida (RMR table)
 // and ≤ the 6.º IRS escalão limit. Monthly support = rent − effort rate ×
 // gross monthly income (35 % in the first 12 months), between 50 € and 200 €.
-// Approved in order of entry up to the yearly budget, hence "likely".
+// Approved in order of entry up to the yearly budget, hence "likely". The
+// estimate is the first year; renewals use 40 % (months 13–36) and 45 %
+// (months 37–60), shown as a reason assuming the same income and rent.
 type Porta65Mais struct{}
 
 const (
 	keyP65MIncomeLimit = "porta65_mais.income_limit"
 	keyP65MEffort      = "porta65_mais.effort_rate_first_year"
+	keyP65MEffort2     = "porta65_mais.effort_rate_months_13_36"
+	keyP65MEffort3     = "porta65_mais.effort_rate_months_37_60"
 	keyP65MMin         = "porta65_mais.min_monthly"
 	keyP65MMax         = "porta65_mais.max_monthly"
 	keyP65MRMRFactor   = "porta65_mais.income_rmr_factor"
@@ -92,8 +96,8 @@ func (r Porta65Mais) Evaluate(h domain.Household, p domain.Params) domain.Result
 		return res
 	}
 
-	gap := rent.Monthly.Sub(rm.Mul(p.Dec(keyP65MEffort)))
-	if gap.Sign() <= 0 {
+	monthly, ok := r.monthly(rent.Monthly, rm, p.Dec(keyP65MEffort), p)
+	if !ok {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "effort_below_threshold",
 			Text: tr(h, "A renda é inferior a %s do rendimento mensal, por isso não há apoio.", domain.FormatPct(p.Dec(keyP65MEffort))),
@@ -101,7 +105,6 @@ func (r Porta65Mais) Evaluate(h domain.Household, p domain.Params) domain.Result
 		})
 		return res
 	}
-	monthly := domain.MinDec(domain.MaxDec(gap, p.Dec(keyP65MMin)), p.Dec(keyP65MMax))
 	res.AnnualEUR = domain.Range{Min: annual(monthly, p), Max: annual(monthly, p)}.Cents()
 	res.Status = domain.StatusLikely
 
@@ -119,10 +122,39 @@ func (r Porta65Mais) Evaluate(h domain.Household, p domain.Params) domain.Result
 			Text: tr(h, "No 1.º ano o apoio cobre a renda acima de %s do rendimento mensal (cerca de %s), entre %s e %s por mês.", domain.FormatPct(p.Dec(keyP65MEffort)), domain.FormatEUR(rm), domain.FormatEUR(p.Dec(keyP65MMin)), domain.FormatEUR(p.Dec(keyP65MMax))),
 			Ref:  keyP65MEffort,
 		},
+		r.renewalReason(h, rent.Monthly, rm, p),
 		domain.Reason{
 			Code: "not_with_porta65_jovem",
 			Text: tr(h, "Não se acumula com o Porta 65 Jovem; as candidaturas são aprovadas por ordem de entrada até ao limite do orçamento."),
 		},
 	)
 	return res
+}
+
+// monthly is the support for an effort rate: rent − rate × RM, clamped to
+// [min, max] when positive; ok is false when the rent is within the rate.
+func (Porta65Mais) monthly(rent, rm, rate decimal.Decimal, p domain.Params) (decimal.Decimal, bool) {
+	gap := rent.Sub(rm.Mul(rate))
+	if gap.Sign() <= 0 {
+		return decimal.Zero, false
+	}
+	return domain.MinDec(domain.MaxDec(gap, p.Dec(keyP65MMin)), p.Dec(keyP65MMax)), true
+}
+
+// renewalReason shows the monthly support in later years if the household
+// renews with the same income and rent (art. 16.º-E n.º 3 b) and c)).
+func (r Porta65Mais) renewalReason(h domain.Household, rent, rm decimal.Decimal, p domain.Params) domain.Reason {
+	describe := func(key string) string {
+		m, ok := r.monthly(rent, rm, p.Dec(key), p)
+		if !ok {
+			return tr(h, "sem apoio")
+		}
+		return tr(h, "%s por mês", domain.FormatEUR(m))
+	}
+	return domain.Reason{
+		Code: "renewal",
+		Text: tr(h, "Se renovar com o mesmo rendimento e renda: %s do 13.º ao 36.º mês (taxa de esforço %s) e %s do 37.º ao 60.º (%s).",
+			describe(keyP65MEffort2), domain.FormatPct(p.Dec(keyP65MEffort2)), describe(keyP65MEffort3), domain.FormatPct(p.Dec(keyP65MEffort3))),
+		Ref: keyP65MEffort2,
+	}
 }
