@@ -168,6 +168,15 @@
 				<option value="">{t('q.dontKnow')}</option>
 				{#each [0, 1, 2, 3, 4, 5] as ty (ty)}<option value={ty}>T{ty}</option>{/each}
 			</select>
+			<fieldset>
+				<legend>{t('q.rentArea.legend')}</legend>
+				<div class="cards">
+					{#each ['historic', 'interior', 'none', 'unknown'] as const as v (v)}
+						<label class="choice"><input type="radio" name="rentArea" value={v} bind:group={answers.rentArea} /> {t(`q.rentArea.${v}`)}</label>
+					{/each}
+				</div>
+				<p class="help">{t('q.rentArea.help')}</p>
+			</fieldset>
 		{:else if answers.tenure === 'buying'}
 			<label for="price">{t('q.price')}</label>
 			<input id="price" type="number" inputmode="decimal" min="0" required value={answers.price ?? ''} oninput={(e) => (answers.price = num(e.currentTarget.value))} />

@@ -17,7 +17,7 @@ cases:
       municipality: Lisboa
       adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
       housing: { tenure: renting, rent: { monthly: 900, typology: 1 } }
-    expect: { status: likely, min: "5400.00", max: "5400.00", reasons: [rmr, points, competitive] }
+    expect: { status: likely, min: "5400.00", max: "5400.00", reasons: [rmr, points, competitive, location_not_asked] }
 
   - name: rent above the RMR, escalão changes with income
     # low RM 2 250: 30 + 73,3 + 30 + 0 = 133,3 → 50 % × 1 006 × 12 = 6 036
@@ -150,3 +150,46 @@ cases:
       adults: [{ age_on_31_dec: 29, income_cat_a: 20000, disability_60: true }]
       housing: { tenure: renting, rent: { monthly: 900, typology: 3 } }
     expect: { status: likely, min: "6210.00", max: "7020.00", reasons: [majoracao] }
+
+  # Location increase, DL 308/2007 art. 13.º n.º 1: historic area/ARU 20 %,
+  # interior 10 %; ×(1 + m) at the low end, + m points at the high end.
+  - name: historic area or ARU adds 20 %
+    # base case 50 %: ×1,2 = 60 % → 900 × 0,6 × 12 = 6 480; 50 + 20 = 70 % → 7 560
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1, area: historic } }
+    expect: { status: likely, min: "6480.00", max: "7560.00", reasons: [location_historic] }
+
+  - name: interior area adds 10 %
+    # ×1,1 = 55 % → 5 940; 60 % → 6 480
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1, area: interior } }
+    expect: { status: likely, min: "5940.00", max: "6480.00", reasons: [location_interior] }
+
+  - name: location unknown ranges from none to 20 %
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1, area: unknown } }
+    expect: { status: likely, min: "5400.00", max: "7560.00", reasons: [location_unknown] }
+
+  - name: not in a covered area
+    household:
+      municipality: Lisboa
+      adults: [{ age_on_31_dec: 28, income_cat_a: 24000 }]
+      housing: { tenure: renting, rent: { monthly: 900, typology: 1, area: none } }
+    expect: { status: likely, min: "5400.00", max: "5400.00", reasons: [location_none] }
+
+  - name: one location increase combines with the dependants increase
+    # single parent, two children, Porto T3 (see above): 25 % + 20 % = 45 %
+    # ×1,45 = 72,5 % → 700 × 0,725 × 12 = 6 090; 50 + 45 = 95 % → 700 × 0,95 × 12 = 7 980
+    household:
+      municipality: Porto
+      single_parent: true
+      adults: [{ age_on_31_dec: 33, income_cat_a: 24000 }]
+      children: [{ age: 4 }, { age: 7 }]
+      housing: { tenure: renting, rent: { monthly: 700, typology: 3, area: historic } }
+    expect: { status: likely, min: "6090.00", max: "7980.00", reasons: [majoracao, location_historic] }

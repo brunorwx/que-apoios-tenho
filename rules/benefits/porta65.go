@@ -21,9 +21,10 @@ import (
 // from the escalão given by the Quadro V points (A household + B effort + C
 // income + D rent proportionality). Art. 13.º majorações for dependents or
 // disability (and single parents) are applied both multiplicatively (low end)
-// and additively (high end) because the text is ambiguous. Location
-// majorations are not modelled. RM uses last year's income, so the current
-// income ± margin is a proxy.
+// and additively (high end) because the text is ambiguous. The art. 13.º n.º 1
+// location increase (historic area/ARU 20 %, interior 10 %) is added when the
+// user says where the home is; "unknown" ranges from none to the largest. RM
+// uses last year's income, so the current income ± margin is a proxy.
 type Porta65Jovem struct{}
 
 const (
@@ -40,6 +41,7 @@ const (
 	keyP65Equivalence  = "porta65.equivalence_scale"
 	keyP65Points       = "porta65.points"
 	keyP65Majoracoes   = "porta65.majoracoes"
+	keyP65LocationMaj  = "porta65.location_majoracoes"
 	keyP65Typology     = "porta65.typology_by_persons"
 
 	p65EquivRow  = "weights"
@@ -187,16 +189,17 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 			Ref:  keyP65Points,
 		},
 	)
-	if !shown.pctHigh.Equal(shown.pct) {
+	if r.majoracao(h, p).Sign() > 0 {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "majoracao",
 			Text: tr(h, "Tem majoração por dependentes ou deficiência (e monoparentalidade, se for o caso) sobre a percentagem do apoio."),
 			Ref:  keyP65Majoracoes,
 		})
 	}
+	res.Reasons = append(res.Reasons, r.locationReason(h, rent, p))
 	res.Reasons = append(res.Reasons, domain.Reason{
 		Code: "competitive",
-		Text: tr(h, "As candidaturas são aprovadas por pontuação até ao limite do orçamento. Zonas históricas ou do interior podem ter um acréscimo que aqui não contamos."),
+		Text: tr(h, "As candidaturas são aprovadas por pontuação até ao limite do orçamento."),
 	})
 	if h.Receives(domain.BenefitApoioRenda) {
 		res.Reasons = append(res.Reasons, domain.Reason{
@@ -251,13 +254,14 @@ func (r Porta65Jovem) evaluateAt(h domain.Household, rent, rmr, annualIncome dec
 	escalao := r.escalao(points, p)
 	pct, _ := lookupCol(p, keyP65Rates, strconv.Itoa(escalao), p65FirstYearCol)
 	inc := r.majoracao(h, p)
+	locLow, locHigh := r.locationIncrease(h.Housing.Rent, p)
 	return p65Outcome{
 		ok:      true,
 		points:  points,
 		escalao: escalao,
 		pct:     pct,
-		pctLow:  pct.Mul(decimal.NewFromInt(1).Add(inc)),
-		pctHigh: pct.Add(inc),
+		pctLow:  pct.Mul(decimal.NewFromInt(1).Add(inc).Add(locLow)),
+		pctHigh: pct.Add(inc).Add(locHigh),
 		base:    domain.MinDec(rent, rmr),
 	}
 }
@@ -342,6 +346,46 @@ func (Porta65Jovem) majoracao(h domain.Household, p domain.Params) decimal.Decim
 		inc = inc.Add(m[majMonoExtra])
 	}
 	return inc
+}
+
+// locationIncrease returns the art. 13.º n.º 1 increase range for where the
+// home is: none if not in a covered area or not answered, the area's increase
+// when known, and none to the largest when the user doesn't know.
+func (Porta65Jovem) locationIncrease(rent *domain.Rent, p domain.Params) (low, high decimal.Decimal) {
+	if rent == nil {
+		return decimal.Zero, decimal.Zero
+	}
+	switch rent.Area {
+	case domain.RentAreaHistoric, domain.RentAreaInterior:
+		v, _ := lookupCol(p, keyP65LocationMaj, string(rent.Area), majIncrease)
+		return v, v
+	case domain.RentAreaUnknown:
+		highest := decimal.Zero
+		for _, row := range p.LookupAll(keyP65LocationMaj) {
+			highest = domain.MaxDec(highest, row[majIncrease])
+		}
+		return decimal.Zero, highest
+	default:
+		return decimal.Zero, decimal.Zero
+	}
+}
+
+// locationReason explains the location increase, or how to get it.
+func (r Porta65Jovem) locationReason(h domain.Household, rent *domain.Rent, p domain.Params) domain.Reason {
+	historic, _ := lookupCol(p, keyP65LocationMaj, string(domain.RentAreaHistoric), majIncrease)
+	interior, _ := lookupCol(p, keyP65LocationMaj, string(domain.RentAreaInterior), majIncrease)
+	switch rent.Area {
+	case domain.RentAreaHistoric:
+		return domain.Reason{Code: "location_historic", Text: tr(h, "Casa em zona histórica, ARU ou área crítica de recuperação: a percentagem do apoio sobe %s.", domain.FormatPct(historic)), Ref: keyP65LocationMaj}
+	case domain.RentAreaInterior:
+		return domain.Reason{Code: "location_interior", Text: tr(h, "Casa numa zona do interior com apoio à interioridade: a percentagem do apoio sobe %s.", domain.FormatPct(interior)), Ref: keyP65LocationMaj}
+	case domain.RentAreaUnknown:
+		return domain.Reason{Code: "location_unknown", Text: tr(h, "Se a casa ficar numa zona histórica ou ARU (+%s) ou numa zona do interior (+%s), o apoio sobe; o intervalo inclui essa possibilidade. A câmara municipal sabe dizer-lhe.", domain.FormatPct(historic), domain.FormatPct(interior)), Ref: keyP65LocationMaj}
+	case domain.RentAreaNone:
+		return domain.Reason{Code: "location_none", Text: tr(h, "Indicou que a casa não fica numa zona com acréscimo por localização."), Ref: keyP65LocationMaj}
+	default:
+		return domain.Reason{Code: "location_not_asked", Text: tr(h, "Casas em zonas históricas, ARU (+%s) ou no interior (+%s) têm um acréscimo que aqui não contamos.", domain.FormatPct(historic), domain.FormatPct(interior)), Ref: keyP65LocationMaj}
+	}
 }
 
 // typologyOK applies Quadro III: the typology must be adequate to the number

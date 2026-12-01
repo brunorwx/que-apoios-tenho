@@ -151,6 +151,18 @@ type Housing struct {
 	Rent     *Rent
 }
 
+// RentArea is where the rented home is, for Porta 65 Jovem's location
+// increase (DL 308/2007 art. 13.º n.º 1).
+type RentArea string
+
+const (
+	RentAreaNotAsked RentArea = ""         // question not answered
+	RentAreaHistoric RentArea = "historic" // historic/old urban area, ARU or critical recovery area
+	RentAreaInterior RentArea = "interior" // area with interior-development incentives
+	RentAreaNone     RentArea = "none"
+	RentAreaUnknown  RentArea = "unknown" // the user doesn't know
+)
+
 // Rent describes a rental contract for the permanent home.
 type Rent struct {
 	Monthly decimal.Decimal
@@ -158,6 +170,8 @@ type Rent struct {
 	ContractDate *time.Time
 	// Typology is the number of bedrooms (T0 = 0 … T5 = 5); nil if unknown.
 	Typology *int
+	// Area is where the home is (Porta 65 Jovem location increase).
+	Area RentArea
 }
 
 // Purchase describes a planned acquisition of a home.

@@ -62,6 +62,7 @@ func TestValidate(t *testing.T) {
 		"neg price":   {Adults: []PersonInput{{}}, Housing: HousingInput{Purchase: &PurchaseInput{Price: decimal.NewFromInt(-1)}}},
 		"ghost buyer": {Adults: []PersonInput{{ID: "a"}}, Housing: HousingInput{Purchase: &PurchaseInput{BuyerIDs: []string{"b"}}}},
 		"neg babies":  {Adults: []PersonInput{{}}, ExpectedBabies: -1},
+		"rent area":   {Adults: []PersonInput{{}}, Housing: HousingInput{Rent: &RentInput{Area: "beach"}}},
 		"many babies": {Adults: []PersonInput{{}}, ExpectedBabies: 10},
 	}
 	for name, in := range bad {

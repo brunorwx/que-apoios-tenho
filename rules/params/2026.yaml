@@ -1068,6 +1068,23 @@ lookups:
       one_dependent_or_disability: ["0.15", "0.10"]
       two_or_more_dependents: ["0.20", "0.05"]
 
+  porta65.location_majoracoes:
+    # SOURCE: DL 308/2007 art. 13.º n.º 1 (consolidated text, DR). Same
+    # ambiguity as n.º 2: applied as ×(1 + m) at the low end and + m points at
+    # the high end. N.º 3: one location increase can be combined with one
+    # n.º 2 increase.
+    unit: increase of the support percentage by location of the home
+    valid_from: 2017-11-27
+    valid_to: 2026-12-31
+    source: "DL 308/2007 art. 13.º n.º 1 a) (zonas históricas ou antigas, ARU, ACRRU: 20 %) e b) (áreas da Portaria 1467-A/2001: 10 %)"
+    source_url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34564575
+    verified_on: 2026-12-01
+    verification: official
+    columns: [increase]
+    rows:
+      historic: ["0.20"]
+      interior: ["0.10"]
+
   porta65.typology_by_persons:
     unit: "adequate typology (T-number) for households of 1, 2, 3, 4, 5, 6+ persons"
     valid_from: 2024-09-01

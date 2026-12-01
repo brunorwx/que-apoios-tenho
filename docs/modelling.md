@@ -148,8 +148,14 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 - Typology: Quadro III by household size, one more with a disability; a
   larger typology is accepted if the rent fits the adequate typology's RMR.
 - Art. 13.º majorações (dependants, disability, single parent): the low end
-  applies them as ×(1 + m), the high end as + m points. Location majorações
-  (historic or interior areas) are not modelled.
+  applies them as ×(1 + m), the high end as + m points.
+- Art. 13.º n.º 1 location increase: historic or old urban area, ARU or
+  critical recovery area +20 %; interior areas (Portaria 1467-A/2001) +10 %.
+  It is combined with the n.º 2 increase (n.º 3: one of each), the same × / +
+  way. It can't be derived from the municipality (ARUs follow street
+  boundaries, and the interior list mixes whole municipalities with
+  parishes), so the questionnaire asks. "Não sei" ranges from none to +20 %;
+  unanswered adds nothing, and a reason says what could be added.
 - Quadro I prints "2" for the 3.º escalão in months 13–24; it is kept as
   published. Only the first-year column is used.
 

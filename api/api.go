@@ -84,6 +84,9 @@ type RentInput struct {
 	ContractDate string `json:"contract_date,omitempty" yaml:"contract_date,omitempty"`
 	// Typology is 0..5 for T0..T5 (optional).
 	Typology *int `json:"typology,omitempty" yaml:"typology,omitempty"`
+	// Area is "historic" (historic area, ARU or critical recovery area),
+	// "interior", "none" or "unknown" (optional; Porta 65 Jovem).
+	Area string `json:"area,omitempty" yaml:"area,omitempty"`
 }
 
 // KnownBenefits lists the accepted current_benefits values.
@@ -194,6 +197,11 @@ func (in HouseholdInput) Validate() error {
 		if r.Typology != nil && (*r.Typology < 0 || *r.Typology > maxTypology) {
 			return fmt.Errorf("housing.rent.typology: want 0..%d", maxTypology)
 		}
+		switch domain.RentArea(r.Area) {
+		case domain.RentAreaNotAsked, domain.RentAreaHistoric, domain.RentAreaInterior, domain.RentAreaNone, domain.RentAreaUnknown:
+		default:
+			return fmt.Errorf("housing.rent.area: unknown value %q", r.Area)
+		}
 	}
 	for _, b := range in.CurrentBenefits {
 		if !knownBenefit(b) {
@@ -244,7 +252,7 @@ func (in HouseholdInput) ToDomain() domain.Household {
 		h.CurrentBenefits = append(h.CurrentBenefits, domain.Benefit(b))
 	}
 	if r := in.Housing.Rent; r != nil {
-		rent := &domain.Rent{Monthly: r.Monthly, Typology: r.Typology}
+		rent := &domain.Rent{Monthly: r.Monthly, Typology: r.Typology, Area: domain.RentArea(r.Area)}
 		if d, err := time.Parse(time.DateOnly, r.ContractDate); err == nil {
 			rent.ContractDate = &d
 		}

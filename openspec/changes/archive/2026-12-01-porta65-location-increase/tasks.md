@@ -1,0 +1,5 @@
+- [x] 1.1 Read DL 308/2007 art. 13.º (consolidated, DR); add the parameter
+- [x] 1.2 Rent area input; validation
+- [x] 1.3 Apply the location increase with the existing majoração; reasons for each answer
+- [x] 1.4 Hand-computed goldens; property test covers areas; English strings
+- [x] 1.5 Questionnaire question (PT/EN)

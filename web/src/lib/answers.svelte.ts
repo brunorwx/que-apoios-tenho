@@ -38,6 +38,8 @@ export interface Answers {
 	rent: number | null;
 	rentContractDate: string;
 	typology: number | null;
+	/** Where the rented home is (Porta 65 location increase); '' = not answered. */
+	rentArea: '' | 'historic' | 'interior' | 'none' | 'unknown';
 	price: number | null;
 	firstHome: boolean;
 	buyerIds: string[];
@@ -66,6 +68,7 @@ function initial(): Answers {
 		rent: null,
 		rentContractDate: '',
 		typology: null,
+		rentArea: '',
 		price: null,
 		firstHome: true,
 		buyerIds: [],
@@ -118,7 +121,7 @@ export function toHousehold(a: Answers) {
 			tenure: a.tenure,
 			rent:
 				a.tenure === 'renting' && a.rent != null
-					? { monthly: String(a.rent), contract_date: a.rentContractDate || undefined, typology: a.typology ?? undefined }
+					? { monthly: String(a.rent), contract_date: a.rentContractDate || undefined, typology: a.typology ?? undefined, area: a.rentArea || undefined }
 					: undefined,
 			purchase:
 				a.tenure === 'buying' && a.price != null

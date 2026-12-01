@@ -65,7 +65,8 @@ func randomHousehold(r *rand.Rand, year int) domain.Household {
 	case domain.TenureRenting:
 		typ := r.IntN(6)
 		date := time.Date(2010+r.IntN(16), time.Month(1+r.IntN(12)), 1, 0, 0, 0, 0, time.UTC)
-		h.Housing.Rent = &domain.Rent{Monthly: decimal.NewFromInt(int64(r.IntN(2000))), Typology: &typ, ContractDate: &date}
+		areas := []domain.RentArea{domain.RentAreaNotAsked, domain.RentAreaHistoric, domain.RentAreaInterior, domain.RentAreaNone, domain.RentAreaUnknown}
+		h.Housing.Rent = &domain.Rent{Monthly: decimal.NewFromInt(int64(r.IntN(2000))), Typology: &typ, ContractDate: &date, Area: areas[r.IntN(len(areas))]}
 	}
 	return h
 }
