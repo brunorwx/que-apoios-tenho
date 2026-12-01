@@ -9,20 +9,33 @@
 	import ResumeSave from '#lib/components/ResumeSave.svelte';
 	import { hasSaved } from '#lib/resume.ts';
 	import { i18n, t } from '#lib/i18n.svelte.ts';
+	import { asset } from '$app/paths';
 
 	let municipalities: string[] = $state([]);
 	let engineError = $state('');
 	let busy = $state(false);
 	let savedAt: string | undefined = $state();
 
-	onMount(async () => {
-		savedAt = hasSaved();
+	// The engine (Go → WASM) starts only when it is needed, so the first
+	// paint is not blocked; its file is prefetched while the page is idle.
+	async function ensureEngine() {
 		try {
 			await loadEngine();
-			municipalities = (await meta()).municipalities.map(titleCase);
+			if (!municipalities.length) municipalities = (await meta()).municipalities.map(titleCase);
 		} catch (e) {
 			engineError = e instanceof Error ? e.message : String(e);
 		}
+	}
+
+	function start() {
+		session.view = 'form';
+		void ensureEngine();
+	}
+
+	onMount(() => {
+		savedAt = hasSaved();
+		// Already past the intro (e.g. client-side navigation back): load now.
+		if (session.view !== 'intro') void ensureEngine();
 	});
 
 	// Re-evaluate in the new language when it changes on the results page.
@@ -59,6 +72,8 @@
 
 <svelte:head>
 	<title>{t('page.title')}</title>
+	<link rel="prefetch" href={asset('engine.wasm')} as="fetch" type="application/wasm" crossorigin="anonymous" />
+	<link rel="prefetch" href={asset('wasm_exec.js')} as="script" />
 </svelte:head>
 
 {#if engineError}
@@ -80,9 +95,9 @@
 			<li>{@html t('intro.p4')}</li>
 		</ul>
 		{#if savedAt}
-			<ResumeLoad {savedAt} onresumed={() => (session.view = 'form')} onforget={() => (savedAt = undefined)} />
+			<ResumeLoad {savedAt} onresumed={start} onforget={() => (savedAt = undefined)} />
 		{/if}
-		<button type="button" class="primary" onclick={() => (session.view = 'form')}>{t('intro.start')}</button>
+		<button type="button" class="primary" onclick={start}>{t('intro.start')}</button>
 		<p class="help">{t('intro.included')}</p>
 	</section>
 {:else if session.view === 'form'}

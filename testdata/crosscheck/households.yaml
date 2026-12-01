@@ -1,0 +1,84 @@
+# Households to cross-check by hand against the official simulators.
+# SS: https://www.seg-social.pt/ptss/sps/simulador/inicio ("Simular sem pré-preenchimento")
+# AT: IRS and IMT simulators on the Portal das Finanças (authenticated area).
+# Fill the "official" column in README.md; never automate or scrape the simulators.
+- id: ss-01
+  simulator: SS
+  what: abono 2.º escalão, child 4
+  household: { year: 2026, adults: [{ age_on_31_dec: 36 }, { age_on_31_dec: 35 }], children: [{ age: 4 }], prior_year_income: 10000 }
+- id: ss-02
+  simulator: SS
+  what: abono 1.º escalão, child 1
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }], children: [{ age: 1 }], prior_year_income: 7000 }
+- id: ss-03
+  simulator: SS
+  what: abono single parent, child 1
+  household: { year: 2026, single_parent: true, adults: [{ age_on_31_dec: 30 }], children: [{ age: 1 }], prior_year_income: 7000 }
+- id: ss-04
+  simulator: SS
+  what: abono two children under 36 months
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }], children: [{ age: 1 }, { age: 2 }], prior_year_income: 15000 }
+- id: ss-05
+  simulator: SS
+  what: Garantia para a Infância, child 8
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 32 }], children: [{ age: 8 }], prior_year_income: 4000 }
+- id: ss-06
+  simulator: SS
+  what: abono 3.º escalão, children 3 and 7
+  household: { year: 2026, adults: [{ age_on_31_dec: 38 }, { age_on_31_dec: 37 }], children: [{ age: 3 }, { age: 7 }], prior_year_income: 30000 }
+- id: ss-07
+  simulator: SS
+  what: abono 4.º escalão, child 2
+  household: { year: 2026, adults: [{ age_on_31_dec: 33 }, { age_on_31_dec: 34 }], children: [{ age: 2 }], prior_year_income: 30000 }
+- id: ss-08
+  simulator: SS
+  what: no abono (5.º escalão)
+  household: { year: 2026, adults: [{ age_on_31_dec: 40 }, { age_on_31_dec: 41 }], children: [{ age: 7 }], prior_year_income: 40000 }
+- id: ss-09
+  simulator: SS
+  what: abono three children, two under 36 months
+  household: { year: 2026, adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }], children: [{ age: 0 }, { age: 2 }, { age: 6 }], prior_year_income: 24000 }
+- id: ss-10
+  simulator: SS
+  what: single parent 2.º escalão, children 2 and 7
+  household: { year: 2026, single_parent: true, adults: [{ age_on_31_dec: 33 }], children: [{ age: 2 }, { age: 7 }], prior_year_income: 13500 }
+- id: at-01
+  simulator: AT-IRS
+  what: IRS Jovem year 1, 20 000 € cat. A
+  household: { year: 2026, adults: [{ age_on_31_dec: 25, income_cat_a: 20000, prior_years_with_ab_income: 0 }] }
+- id: at-02
+  simulator: AT-IRS
+  what: IRS Jovem year 4, 40 000 € cat. A (cap)
+  household: { year: 2026, adults: [{ age_on_31_dec: 30, income_cat_a: 40000, prior_years_with_ab_income: 3 }] }
+- id: at-03
+  simulator: AT-IRS
+  what: IRS Jovem year 10, 15 000 € (mínimo de existência band)
+  household: { year: 2026, adults: [{ age_on_31_dec: 35, income_cat_a: 15000, prior_years_with_ab_income: 9 }] }
+- id: at-04
+  simulator: AT-IRS
+  what: IRS Jovem year 1, 12 000 € (no tax anyway)
+  household: { year: 2026, adults: [{ age_on_31_dec: 24, income_cat_a: 12000, prior_years_with_ab_income: 0 }] }
+- id: at-05
+  simulator: AT-IRS
+  what: IRS Jovem year 2, 20 000 € cat. B
+  household: { year: 2026, adults: [{ age_on_31_dec: 28, income_cat_b: 20000, prior_years_with_ab_income: 1 }] }
+- id: at-06
+  simulator: AT-IMT
+  what: IMT jovem 300 000 €
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }], housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } } }
+- id: at-07
+  simulator: AT-IMT
+  what: IMT jovem 400 000 € (partial)
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }], housing: { tenure: buying, purchase: { price: 400000, first_own_permanent_home: true } } }
+- id: at-08
+  simulator: AT-IMT
+  what: IMT jovem 660 982 € (partial limit)
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }], housing: { tenure: buying, purchase: { price: 660982, first_own_permanent_home: true } } }
+- id: at-09
+  simulator: AT-IMT
+  what: IMT jovem couple 30/40, 300 000 €
+  household: { year: 2026, adults: [{ id: a, age_on_31_dec: 30 }, { id: b, age_on_31_dec: 40 }], housing: { tenure: buying, purchase: { price: 300000, first_own_permanent_home: true } } }
+- id: at-10
+  simulator: AT-IMT
+  what: IMT jovem 106 000 € (IS only)
+  household: { year: 2026, adults: [{ age_on_31_dec: 30 }], housing: { tenure: buying, purchase: { price: 106000, first_own_permanent_home: true } } }
