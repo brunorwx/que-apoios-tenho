@@ -36,6 +36,7 @@ func pick(lang domain.Lang, pt, en string) string {
 const (
 	maxPlausibleAge = 120
 	maxTypology     = 5
+	maxBabies       = 9
 )
 
 func knownBenefit(b string) bool {
@@ -64,6 +65,8 @@ type HouseholdInput struct {
 	CurrentBenefits []string `json:"current_benefits,omitempty" yaml:"current_benefits,omitempty"`
 	// IncomeDrop20: household income fell more than 20 % recently.
 	IncomeDrop20 bool `json:"income_drop_20,omitempty" yaml:"income_drop_20,omitempty"`
+	// ExpectedBabies: babies expected in a current pregnancy (0 = none).
+	ExpectedBabies int `json:"expected_babies,omitempty" yaml:"expected_babies,omitempty"`
 }
 
 // EnergyInput describes energy contracts.
@@ -106,6 +109,9 @@ type PersonInput struct {
 type ChildInput struct {
 	Age          int  `json:"age" yaml:"age"`
 	Disability60 bool `json:"disability_60,omitempty" yaml:"disability_60,omitempty"`
+	// DisabilitySupport: has a disability and needs pedagogical or
+	// therapeutic support (bonificação por deficiência).
+	DisabilitySupport bool `json:"disability_support,omitempty" yaml:"disability_support,omitempty"`
 }
 
 // HousingInput describes the home.
@@ -127,7 +133,8 @@ type Response struct {
 	Year int `json:"year"`
 	// TotalAnnual sums the annual supports that are eligible or likely.
 	TotalAnnual domain.Range `json:"total_annual_eur"`
-	// TotalOneOff sums one-off savings (e.g. IMT) that are eligible or likely.
+	// TotalOneOff sums one-off amounts (e.g. the IMT saving, the abono
+	// pré-natal for one pregnancy) that are eligible or likely.
 	TotalOneOff       domain.Range    `json:"total_one_off_eur"`
 	Results           []domain.Result `json:"results"`
 	RulesLastVerified string          `json:"rules_last_verified"`
@@ -166,6 +173,9 @@ func (in HouseholdInput) Validate() error {
 	case domain.TenureRenting, domain.TenureBuying, domain.TenureOwner, domain.TenureOther, "":
 	default:
 		return fmt.Errorf("housing.tenure: unknown value %q", in.Housing.Tenure)
+	}
+	if in.ExpectedBabies < 0 || in.ExpectedBabies > maxBabies {
+		return fmt.Errorf("expected_babies: want 0..%d", maxBabies)
 	}
 	for i, c := range in.Children {
 		if c.Age < 0 || c.Age > maxPlausibleAge {
@@ -228,6 +238,7 @@ func (in HouseholdInput) ToDomain() domain.Household {
 		},
 		PriorYearIncome: in.PriorYearIncome,
 		IncomeDrop20:    in.IncomeDrop20,
+		ExpectedBabies:  in.ExpectedBabies,
 	}
 	for _, b := range in.CurrentBenefits {
 		h.CurrentBenefits = append(h.CurrentBenefits, domain.Benefit(b))
@@ -256,7 +267,7 @@ func (in HouseholdInput) ToDomain() domain.Household {
 		})
 	}
 	for _, c := range in.Children {
-		h.Children = append(h.Children, domain.Child{Age: c.Age, Disability60: c.Disability60})
+		h.Children = append(h.Children, domain.Child{Age: c.Age, Disability60: c.Disability60, DisabilitySupport: c.DisabilitySupport})
 	}
 	if p := in.Housing.Purchase; p != nil {
 		h.Housing.Purchase = &domain.Purchase{
@@ -297,7 +308,7 @@ func Evaluate(in HouseholdInput, set *params.Set) (Response, error) {
 		if r.Status != domain.StatusEligible && r.Status != domain.StatusLikely {
 			continue
 		}
-		if r.Period == domain.PeriodOneOff {
+		if r.Period == domain.PeriodOneOff || r.Period == domain.PeriodPregnancy {
 			resp.TotalOneOff = resp.TotalOneOff.Add(contrib[i])
 		} else {
 			resp.TotalAnnual = resp.TotalAnnual.Add(contrib[i])

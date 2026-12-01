@@ -35,7 +35,10 @@ func randomHousehold(r *rand.Rand, year int) domain.Household {
 		})
 	}
 	for range r.IntN(4) {
-		h.Children = append(h.Children, domain.Child{Age: r.IntN(25)})
+		h.Children = append(h.Children, domain.Child{Age: r.IntN(25), DisabilitySupport: r.IntN(5) == 0})
+	}
+	if r.IntN(4) == 0 {
+		h.ExpectedBabies = 1 + r.IntN(3)
 	}
 	h.SingleParent = len(h.Adults) == 1 && len(h.Children) > 0 && r.IntN(2) == 0
 	if r.IntN(2) == 0 {
@@ -165,7 +168,7 @@ func TestPropertyMeansTestedMonotonic(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 6))
 	step := decimal.NewFromInt(500)
 	limit := decimal.NewFromInt(80000)
-	for _, id := range []string{"apoio_renda", "abono_familia", "tarifa_social_energia"} {
+	for _, id := range []string{"apoio_renda", "abono_familia", "abono_prenatal", "tarifa_social_energia"} {
 		rule, _ := rules.ByID(id)
 		for range propertyRuns / 10 {
 			base := randomHousehold(r, 2026)

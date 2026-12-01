@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 : "${CHROME_PATH:=$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" -type f \( -name 'Google Chrome for Testing' -o -name chrome \) -path '*chrome-*' 2>/dev/null | head -1)}"
 export CHROME_PATH
 out=$(mktemp -d)
-(cd web && npx vite preview --port 4173 --strictPort >/dev/null 2>&1) &
+(cd web && exec ./node_modules/.bin/vite preview --port 4173 --strictPort >/dev/null 2>&1) &
 server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
 sleep 3

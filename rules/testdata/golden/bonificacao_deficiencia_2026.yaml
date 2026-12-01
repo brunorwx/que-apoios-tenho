@@ -1,0 +1,86 @@
+# Golden cases for the bonificação por deficiência, 2026 (Guia Prático
+# Bonificação por Deficiência v4.48). Not income-tested. New requests up to age
+# 10 (paid until the month before the 11th birthday); under 14: 74,19 € a
+# month; +50 % for single-parent households (111,29 €). Always "likely": the
+# support need and the contribution record are not collected.
+rule: bonificacao_deficiencia
+year: 2026
+cases:
+  - name: child aged 5 needing support
+    # 74,19 × 12 = 890,28
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 5, disability_support: true }]
+      prior_year_income: 20000
+    expect: { status: likely, min: "890.28", max: "890.28", reasons: [amount, conditions] }
+
+  - name: baby aged 0
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      children: [{ age: 0, disability_support: true }]
+    expect: { status: likely, min: "890.28", max: "890.28" }
+
+  - name: two children needing support
+    # 890,28 × 2 = 1 780,56
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 3, disability_support: true }, { age: 8, disability_support: true }]
+    expect: { status: likely, min: "1780.56", max: "1780.56" }
+
+  - name: aged 10, last year of new requests
+    # 1 to 12 months: 74,19 to 890,28
+    household:
+      adults: [{ age_on_31_dec: 40 }, { age_on_31_dec: 41 }]
+      children: [{ age: 10, disability_support: true }]
+    expect: { status: likely, min: "74.19", max: "890.28", reasons: [last_year] }
+
+  - name: aged 11, too old for a new request
+    household:
+      adults: [{ age_on_31_dec: 40 }, { age_on_31_dec: 41 }]
+      children: [{ age: 11, disability_support: true }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [age_new_requests] }
+
+  - name: single parent, +50 %
+    # 74,19 × 1,5 = 111,285 → 111,29 (guide: 111,29 €); × 12 = 1 335,48
+    household:
+      adults: [{ age_on_31_dec: 32 }]
+      single_parent: true
+      children: [{ age: 9, disability_support: true }]
+    expect: { status: likely, min: "1335.48", max: "1335.48", reasons: [monoparental] }
+
+  - name: single parent, aged 10
+    household:
+      adults: [{ age_on_31_dec: 32 }]
+      single_parent: true
+      children: [{ age: 10, disability_support: true }]
+    expect: { status: likely, min: "111.29", max: "1335.48" }
+
+  - name: 60 % disability alone is not the same test
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 6, disability_60: true }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_needing_support] }
+
+  - name: no children
+    household:
+      adults: [{ age_on_31_dec: 35 }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_needing_support] }
+
+  - name: high income does not matter
+    household:
+      adults: [{ age_on_31_dec: 45, income_cat_a: 120000 }, { age_on_31_dec: 46, income_cat_a: 80000 }]
+      children: [{ age: 4, disability_support: true }]
+      prior_year_income: 200000
+    expect: { status: likely, min: "890.28", max: "890.28" }
+
+  - name: only the younger child counts for a new request
+    household:
+      adults: [{ age_on_31_dec: 45 }, { age_on_31_dec: 46 }]
+      children: [{ age: 6, disability_support: true }, { age: 15, disability_support: true }]
+    expect: { status: likely, min: "890.28", max: "890.28" }
+
+  - name: aged 24 is past every age limit
+    household:
+      adults: [{ age_on_31_dec: 50 }, { age_on_31_dec: 52 }]
+      children: [{ age: 24, disability_support: true }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_needing_support] }

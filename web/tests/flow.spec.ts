@@ -62,3 +62,35 @@ test('single parent sees Porta 65+ and the abono', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: /Abono de família/ })).toBeVisible();
 	await expect(page.getByText(/Não se acumula com o Porta 65 Jovem/)).toBeVisible();
 });
+
+test('pregnancy and a child needing therapy show the pré-natal and the bonificação', async ({ page }) => {
+	await page.goto('./');
+	await page.getByRole('button', { name: 'Começar' }).click();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByLabel('2', { exact: true }).check();
+	await page.getByRole('button', { name: 'Adicionar criança' }).click();
+	await page.getByLabel('Idade da criança 1 (anos)').fill('4');
+	await page.getByLabel(/precisa de apoio pedagógico ou terapêutico/).check();
+	await page.getByLabel('Sim, gémeos').check();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByLabel(/Idade a 31 de dezembro/).first().fill('32');
+	await page.getByLabel(/Idade a 31 de dezembro/).nth(1).fill('33');
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByLabel(/Salário \(categoria A\)/).first().fill('16000');
+	await page.getByLabel(/rendimento bruto total do agregado em 2025/).fill('16000');
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByLabel('Outra', { exact: true }).check();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await expect(page.getByText('Sim, gémeos')).toBeVisible();
+	await page.getByRole('button', { name: 'Ver resultados' }).click();
+	// 16 000 / (1 child + 2 babies + 1) = 4 000 → 2.º escalão: 323,30 € a month for 6–7 months
+	const prenatal = page.getByRole('article', { name: 'Abono de família pré-natal' });
+	await expect(prenatal.getByText('1 939,80 € a 2 263,10 €')).toBeVisible();
+	await expect(prenatal.getByText('por gravidez')).toBeVisible();
+	const bonif = page.getByRole('article', { name: /Bonificação por deficiência/ });
+	await expect(bonif.getByText('890,28 €')).toBeVisible();
+	await expect(page.getByText(/Valores únicos/)).toBeVisible();
+});

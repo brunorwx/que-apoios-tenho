@@ -60,6 +60,8 @@ Official simulators each cover a single agency. **Que apoios tenho?** asks one s
 | Porta 65+ | IHRU | Apply on Portal da Habitação | DL 308/2007 art. 16.º-A–F |
 | Apoio extraordinário à renda | IHRU / SS | **Automatic** | DL 20-B/2023 |
 | Abono de família + Garantia para a Infância | SS | Apply on Segurança Social Direta | DL 176/2003 |
+| Abono pré-natal | SS | Apply from week 13 (or accept the automatic proposal) | DL 176/2003 |
+| Bonificação por deficiência | SS | Apply on Segurança Social Direta | DL 133-B/97 |
 | Tarifa social de energia | DGEG / ERSE | **Automatic** | DL 138-A/2010; DL 101/2011 |
 
 When sources disagree, the order of trust is Diário da República, then the official guide, then anything else. All values are in [`rules/params/2026.yaml`](rules/params/2026.yaml), and modelling choices are in [`docs/modelling.md`](docs/modelling.md).

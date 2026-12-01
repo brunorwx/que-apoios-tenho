@@ -1,7 +1,7 @@
 // Mirrors api.Response / domain.Result (Go). Money is a decimal string.
 export type Status = 'eligible' | 'likely' | 'not_eligible' | 'need_more_info';
 export type Mode = 'automatic' | 'apply' | 'optional';
-export type Period = 'annual' | 'one_off';
+export type Period = 'annual' | 'one_off' | 'pregnancy';
 
 export interface Range {
 	min: string;

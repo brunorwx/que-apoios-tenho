@@ -405,6 +405,76 @@ scalars:
     verified_on: 2026-12-01
     verification: official
 
+  abono_prenatal.min_week:
+    value: "13"
+    unit: week of pregnancy
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Abono de Família Pré-Natal (v4.46), C e E1"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    verified_on: 2026-12-01
+    verification: official
+
+  abono_prenatal.monoparental_increase:
+    value: "0.35"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Abono de Família Pré-Natal, D1 nota; Guia Prático Majorações, A"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    verified_on: 2026-12-01
+    verification: official
+
+  abono_prenatal.min_months:
+    value: "6"
+    unit: months paid
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Abono de Família Pré-Natal, E2 (nascimento prematuro: 6 meses)"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    verified_on: 2026-12-01
+    verification: official
+
+  abono_prenatal.max_months:
+    value: "7"
+    unit: months paid
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Modelling assumption. Paid from the month after week 13 until the birth month (40 weeks or more), so a full-term pregnancy spans 6 or 7 calendar months.
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    verified_on: 2026-12-01
+    verification: model
+
+  bonificacao_deficiencia.max_age_new_requests:
+    value: "10"
+    unit: years
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Bonificação por Deficiência (v4.48), B e E2: pedidos desde 1/10/2019 até aos 10 anos"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z51er00j2kl2yw7syicv9
+    verified_on: 2026-12-01
+    verification: official
+
+  bonificacao_deficiencia.max_age_legacy:
+    value: "23"
+    unit: years
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Bonificação por Deficiência, B: quem já recebia a 30/09/2019, com idade inferior a 24 anos"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z51er00j2kl2yw7syicv9
+    verified_on: 2026-12-01
+    verification: official
+
+  bonificacao_deficiencia.monoparental_increase:
+    value: "0.5"
+    unit: fraction
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Guia Prático Bonificação por Deficiência, D1; Guia Prático Majorações, A (até ao 5.º escalão)"
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z51er00j2kl2yw7syicv9
+    verified_on: 2026-12-01
+    verification: official
+
   tarifa_social.income_limit:
     value: "6272.64"
     unit: EUR/year (household)
@@ -822,6 +892,38 @@ lookups:
       "2": ["57.64", "92.32"]
       "3": ["54.35", "85.76"]
       "4": ["39.28", "55.70"]
+
+  abono_prenatal.monthly_amounts:
+    # SOURCE: amounts per baby; the guide multiplies by the number of babies
+    # (twins 381,96 € and triplets 572,94 € in the 1.º escalão).
+    unit: EUR/month per baby by escalão (1.º–4.º); the 5.º escalão has no pré-natal
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Abono de Família Pré-Natal, D1 (Portaria n.º 60/2026/1)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    verified_on: 2026-12-01
+    verification: official
+    columns: [per_baby]
+    rows:
+      "1": ["190.98"]
+      "2": ["161.65"]
+      "3": ["132.07"]
+      "4": ["88.43"]
+
+  bonificacao_deficiencia.monthly_amounts:
+    # SOURCE: the guide's age bands are "até aos 14", "dos 14 aos 18" and "dos
+    # 18 aos 24"; read as under 14, 14–17 and 18–23 (whole years).
+    unit: EUR/month per child; columns are the maximum age (whole years) of each band
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: Guia Prático Bonificação por Deficiência, D1 (valores 2026)
+    source_url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z51er00j2kl2yw7syicv9
+    verified_on: 2026-12-01
+    verification: official
+    columns: [under_14, 14_to_17, 18_to_23]
+    rows:
+      max_age: ["13", "17", "23"]
+      amount: ["74.19", "108.06", "144.63"]
 
   porta65.support_rates:
     # SOURCE: Portaria 238/2024/1 (DR text) prints "2" for 3.º escalão / 13–24

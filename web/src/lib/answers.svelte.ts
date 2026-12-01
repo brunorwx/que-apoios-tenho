@@ -19,6 +19,8 @@ export interface AdultAnswers {
 export interface ChildAnswers {
 	age: number | null;
 	disability: boolean;
+	/** Has a disability and needs pedagogical or therapy support (bonificação). */
+	support: boolean;
 }
 
 export interface Answers {
@@ -30,6 +32,8 @@ export interface Answers {
 	priorYearIncome: number | null;
 	/** Household income fell more than 20 % in the last months (Porta 65+). */
 	incomeDrop: boolean;
+	/** Babies expected in a current pregnancy; 0 = none (abono pré-natal). */
+	expectedBabies: number;
 	tenure: Tenure;
 	rent: number | null;
 	rentContractDate: string;
@@ -57,6 +61,7 @@ function initial(): Answers {
 		singleParent: false,
 		priorYearIncome: null,
 		incomeDrop: false,
+		expectedBabies: 0,
 		tenure: '',
 		rent: null,
 		rentContractDate: '',
@@ -105,9 +110,10 @@ export function toHousehold(a: Answers) {
 		})),
 		children: a.children
 			.filter((c) => c.age != null)
-			.map((c) => ({ age: c.age as number, disability_60: c.disability || undefined })),
+			.map((c) => ({ age: c.age as number, disability_60: c.disability || undefined, disability_support: c.support || undefined })),
 		prior_year_income: money(a.priorYearIncome),
 		income_drop_20: a.incomeDrop || undefined,
+		expected_babies: a.expectedBabies || undefined,
 		housing: {
 			tenure: a.tenure,
 			rent:

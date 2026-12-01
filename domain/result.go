@@ -38,6 +38,9 @@ type Period string
 const (
 	PeriodAnnual Period = "annual"
 	PeriodOneOff Period = "one_off"
+	// PeriodPregnancy is paid during one pregnancy (abono pré-natal); it is
+	// not a yearly amount, so it counts with the one-off totals.
+	PeriodPregnancy Period = "pregnancy"
 )
 
 // Range is a min/max estimate in euros. Never a single fake-precise number

@@ -1,0 +1,126 @@
+# Golden cases for the abono de família pré-natal, 2026 (Guia Prático Abono
+# de Família Pré-Natal v4.46). Requests in 2026 use 2025 income and IAS 2025:
+# escalão limits 3 657,50 / 7 315 / 12 435,50 / 18 287,50 per person counted.
+# Persons counted = children entitled to abono + babies expected + 1.
+# Per baby: 190,98 / 161,65 / 132,07 / 88,43 € a month; +35 % when the
+# pregnant woman is the only adult. Paid for 6 to 7 months.
+rule: abono_prenatal
+year: 2026
+cases:
+  - name: couple, one baby, 2.º escalão
+    # 10 000 / 2 = 5 000 → 2.º; 161,65 × 6 = 969,90; × 7 = 1 131,55
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 1
+      prior_year_income: 10000
+    expect: { status: eligible, min: "969.90", max: "1131.55", reasons: [escalao, income_reference_year, duration, automatic_proposal] }
+
+  - name: couple, one baby, 1.º escalão
+    # 7 000 / 2 = 3 500 → 1.º; 190,98 × 6 = 1 145,88; × 7 = 1 336,86
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 1
+      prior_year_income: 7000
+    expect: { status: eligible, min: "1145.88", max: "1336.86" }
+
+  - name: 1.º escalão limit is inclusive
+    # 7 315 / 2 = 3 657,50 → 1.º
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 1
+      prior_year_income: 7315
+    expect: { status: eligible, min: "1145.88", max: "1336.86" }
+
+  - name: one cent above the 1.º escalão
+    # 7 315,02 / 2 = 3 657,51 → 2.º
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 1
+      prior_year_income: 7315.02
+    expect: { status: eligible, min: "969.90", max: "1131.55" }
+
+  - name: twins count twice in the divisor and the amount
+    # 15 000 / 3 = 5 000 → 2.º; 161,65 × 2 = 323,30; × 6 = 1 939,80; × 7 = 2 263,10
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 2
+      prior_year_income: 15000
+    expect: { status: eligible, min: "1939.80", max: "2263.10", reasons: [multiple_babies] }
+
+  - name: triplets
+    # 20 000 / 4 = 5 000 → 2.º; 161,65 × 3 = 484,95; × 6 = 2 909,70; × 7 = 3 394,65
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      expected_babies: 3
+      prior_year_income: 20000
+    expect: { status: eligible, min: "2909.70", max: "3394.65" }
+
+  - name: living alone, +35 %
+    # 5 000 / 2 = 2 500 → 1.º; 190,98 × 1,35 = 257,823 → 257,82; × 6 = 1 546,92; × 7 = 1 804,74
+    household:
+      adults: [{ age_on_31_dec: 27 }]
+      expected_babies: 1
+      prior_year_income: 5000
+    expect: { status: eligible, min: "1546.92", max: "1804.74", reasons: [monoparental] }
+
+  - name: living alone, twins, no income
+    # 0 → 1.º; 381,96 × 1,35 = 515,646 → 515,65; × 6 = 3 093,90; × 7 = 3 609,55 (guide: 515,65 €)
+    household:
+      adults: [{ age_on_31_dec: 24 }]
+      expected_babies: 2
+      prior_year_income: 0
+    expect: { status: eligible, min: "3093.90", max: "3609.55", reasons: [monoparental, multiple_babies] }
+
+  - name: 4.º escalão
+    # 30 000 / 2 = 15 000 → 4.º; 88,43 × 6 = 530,58; × 7 = 619,01
+    household:
+      adults: [{ age_on_31_dec: 33 }, { age_on_31_dec: 35 }]
+      expected_babies: 1
+      prior_year_income: 30000
+    expect: { status: eligible, min: "530.58", max: "619.01" }
+
+  - name: 4.º escalão limit is inclusive
+    # 36 575 / 2 = 18 287,50 → 4.º
+    household:
+      adults: [{ age_on_31_dec: 33 }, { age_on_31_dec: 35 }]
+      expected_babies: 1
+      prior_year_income: 36575
+    expect: { status: eligible, min: "530.58", max: "619.01" }
+
+  - name: 5.º escalão, near miss
+    # 40 000 / 2 = 20 000 → 5.º; threshold 18 287,50 × 2 = 36 575; 40 000 ≤ 36 575 × 1,10
+    household:
+      adults: [{ age_on_31_dec: 33 }, { age_on_31_dec: 35 }]
+      expected_babies: 1
+      prior_year_income: 40000
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_4th_escalao], near_miss: income_near_4th_escalao }
+
+  - name: 5.º escalão, far above
+    # 50 000 > 40 232,50: no near miss
+    household:
+      adults: [{ age_on_31_dec: 33 }, { age_on_31_dec: 35 }]
+      expected_babies: 1
+      prior_year_income: 50000
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [income_above_4th_escalao] }
+
+  - name: an older child entitled to abono also counts
+    # 12 000 / (1 + 1 + 1) = 4 000 → 2.º
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      children: [{ age: 3 }]
+      expected_babies: 1
+      prior_year_income: 12000
+    expect: { status: eligible, min: "969.90", max: "1131.55" }
+
+  - name: no pregnancy
+    household:
+      adults: [{ age_on_31_dec: 30 }, { age_on_31_dec: 31 }]
+      prior_year_income: 10000
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_pregnancy] }
+
+  - name: last year's income unknown, current income as proxy
+    # 10 000 ± 10 %: 9 000 / 2 = 4 500 and 11 000 / 2 = 5 500 → 2.º either way
+    household:
+      adults: [{ age_on_31_dec: 30, income_cat_a: 10000 }, { age_on_31_dec: 31 }]
+      expected_babies: 1
+    expect: { status: likely, min: "969.90", max: "1131.55", reasons: [income_proxy] }

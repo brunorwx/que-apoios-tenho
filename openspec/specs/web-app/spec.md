@@ -109,3 +109,10 @@ Euro amounts SHALL always be written with a thousands separator, and the word jo
 #### Scenario: Range in English
 - **WHEN** the interface is in English and the total is a range
 - **THEN** it is shown as "7 984 € to 8 272 €"
+
+### Requirement: Pregnancy and support questions
+The household step SHALL ask whether there is a pregnancy (none, one baby, twins, triplets) and, for each child, whether the child has a disability and needs pedagogical or therapy support. Results paid per pregnancy SHALL be labelled "por gravidez" and counted in the one-off total.
+
+#### Scenario: Expecting twins with a child in therapy
+- **WHEN** the user answers twins and ticks support for a child aged 4
+- **THEN** the results show the abono pré-natal "por gravidez" and the bonificação por deficiência

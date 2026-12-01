@@ -39,6 +39,9 @@ type Household struct {
 	// IncomeDrop20 is true when household income fell more than 20 % against
 	// the previous 3 months or the same period last year (Porta 65+).
 	IncomeDrop20 bool
+	// ExpectedBabies is the number of babies expected in a current pregnancy
+	// in the household (twins = 2); 0 means no pregnancy (abono pré-natal).
+	ExpectedBabies int
 }
 
 // DisabledCount counts members with a disability of 60 % or more.
@@ -125,6 +128,10 @@ type Child struct {
 	Age int
 	// Disability60 is a permanent disability of 60 % or more.
 	Disability60 bool
+	// DisabilitySupport: the child has a disability and needs individualised
+	// pedagogical or therapeutic support (bonificação por deficiência). This
+	// is a different test from Disability60.
+	DisabilitySupport bool
 }
 
 // Tenure is the household's housing situation.

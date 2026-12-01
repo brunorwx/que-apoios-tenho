@@ -24,6 +24,16 @@ sources:
     sha256: 5e2ac02f34f3660f0704f8d2fe2903999b16a83f761f0b33288bf739747f98d7
     verified_on: 2026-12-01
     params: [abono.young_siblings_bonus, abono.monoparental_increase]
+  - id: ss-guia-abono-prenatal
+    url: https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i
+    sha256: b569ba45cd94b024a78d145922f61349b5d23d217f066a5c841510dc1a3d45db
+    verified_on: 2026-12-01
+    params: [abono_prenatal.monthly_amounts, abono_prenatal.min_week, abono_prenatal.monoparental_increase, abono_prenatal.min_months]
+  - id: ss-guia-bonificacao-deficiencia
+    url: https://www.seg-social.pt/ptss/pssd/documento/cmc1z51er00j2kl2yw7syicv9
+    sha256: 4280789d7f9fc2a8c28d23fed6294f051ef8bfb0f57999a0469702a80d289c61
+    verified_on: 2026-12-01
+    params: [bonificacao_deficiencia.monthly_amounts, bonificacao_deficiencia.max_age_new_requests, bonificacao_deficiencia.max_age_legacy, bonificacao_deficiencia.monoparental_increase]
   - id: dr-dl-44-2024
     url: https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf
     sha256: 5eeb52148dee0dde6ca7473d3303a52f8ae12bcf7ab96237ecb98c3a9d08b8e2

@@ -61,6 +61,8 @@ func TestValidate(t *testing.T) {
 		"tenure":      {Adults: []PersonInput{{}}, Housing: HousingInput{Tenure: "castle"}},
 		"neg price":   {Adults: []PersonInput{{}}, Housing: HousingInput{Purchase: &PurchaseInput{Price: decimal.NewFromInt(-1)}}},
 		"ghost buyer": {Adults: []PersonInput{{ID: "a"}}, Housing: HousingInput{Purchase: &PurchaseInput{BuyerIDs: []string{"b"}}}},
+		"neg babies":  {Adults: []PersonInput{{}}, ExpectedBabies: -1},
+		"many babies": {Adults: []PersonInput{{}}, ExpectedBabies: 10},
 	}
 	for name, in := range bad {
 		if err := in.Validate(); err == nil {
@@ -172,5 +174,37 @@ func TestTotalsPorta65JovemAndMaisNotCumulative(t *testing.T) {
 	}
 	if len(resp.TotalNotes) == 0 {
 		t.Error("expected a note about non-cumulative supports")
+	}
+}
+
+// The abono pré-natal is paid during one pregnancy, so it counts with the
+// one-off totals, not the yearly ones.
+func TestPrenatalCountsAsOneOff(t *testing.T) {
+	prior := decimal.NewFromInt(10000)
+	in := HouseholdInput{
+		Year:            2026,
+		Adults:          []PersonInput{{ID: "a", AgeOn31Dec: 40}, {ID: "b", AgeOn31Dec: 41}},
+		ExpectedBabies:  1,
+		PriorYearIncome: &prior,
+		Housing:         HousingInput{Tenure: "other"},
+	}
+	resp, err := Evaluate(in, params.MustDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prenatal domain.Result
+	for _, r := range resp.Results {
+		if r.RuleID == "abono_prenatal" {
+			prenatal = r
+		}
+	}
+	if prenatal.Period != domain.PeriodPregnancy || prenatal.Status != domain.StatusEligible {
+		t.Fatalf("pré-natal: %+v", prenatal)
+	}
+	if !resp.TotalOneOff.Min.Equal(prenatal.AnnualEUR.Min) || !resp.TotalOneOff.Max.Equal(prenatal.AnnualEUR.Max) {
+		t.Errorf("one-off total %+v, want the pré-natal %+v", resp.TotalOneOff, prenatal.AnnualEUR)
+	}
+	if resp.TotalAnnual.Max.GreaterThanOrEqual(prenatal.AnnualEUR.Min) && resp.TotalAnnual.Max.Sign() != 0 {
+		t.Errorf("annual total %+v should not include the pré-natal", resp.TotalAnnual)
 	}
 }

@@ -96,13 +96,23 @@
 					<input id="child-{i}" type="number" inputmode="numeric" min="0" max="30" value={c.age ?? ''} oninput={(e) => (c.age = num(e.currentTarget.value))} />
 					<button type="button" class="link" onclick={() => answers.children.splice(i, 1)}>{t('q.child.remove')}<span class="sr-only"> {t('q.child.removeSr', { n: i + 1 })}</span></button>
 					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> {t('q.disability')}</label>
+					<label class="check wide"><input type="checkbox" bind:checked={c.support} /> {t('q.disabilitySupport')}</label>
 				</div>
 			{/each}
-			<button type="button" class="secondary add" onclick={() => answers.children.push({ age: null, disability: false })}><span class="plus" aria-hidden="true">+</span>{t('q.child.add')}</button>
+			<button type="button" class="secondary add" onclick={() => answers.children.push({ age: null, disability: false, support: false })}><span class="plus" aria-hidden="true">+</span>{t('q.child.add')}</button>
 		</fieldset>
 		{#if answers.adults.length === 1 && answers.children.length > 0}
 			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> {t('q.singleParent')}</label>
 		{/if}
+		<fieldset>
+			<legend>{t('q.pregnancy.legend')}</legend>
+			<div class="cards">
+				{#each [0, 1, 2, 3] as n (n)}
+					<label class="choice"><input type="radio" name="pregnancy" value={n} bind:group={answers.expectedBabies} /> {t(`q.pregnancy.${n}` as 'q.pregnancy.0')}</label>
+				{/each}
+			</div>
+			<p class="help">{t('q.pregnancy.help')}</p>
+		</fieldset>
 	{:else if current === 'adultos'}
 		{#each answers.adults as a, i (a.id)}
 			<fieldset>
@@ -199,6 +209,7 @@
 			<dt>{t('q.review.municipality')}</dt><dd>{answers.municipality || '—'}</dd>
 			<dt>{t('q.review.adults')}</dt><dd>{answers.adults.map((a) => t('q.review.years', { n: a.age ?? '?' })).join(', ')}</dd>
 			<dt>{t('q.review.children')}</dt><dd>{answers.children.length ? answers.children.map((c) => t('q.review.years', { n: c.age ?? '?' })).join(', ') : '—'}</dd>
+			{#if answers.expectedBabies > 0}<dt>{t('q.review.pregnancy')}</dt><dd>{t(`q.pregnancy.${answers.expectedBabies}` as 'q.pregnancy.1')}</dd>{/if}
 			<dt>{t('q.review.income')}</dt>
 			<dd>{answers.adults.reduce((s, a) => s + (a.incomeA ?? 0) + (a.incomeB ?? 0) + (a.incomePension ?? 0), 0).toLocaleString(locale())} €</dd>
 			<dt>{t('q.review.housing')}</dt>

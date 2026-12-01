@@ -30,7 +30,7 @@
 		{#if !isZero}
 			<p class="amount">
 				<strong>{formatRange(result.estimate_eur)}</strong>
-				<span>{result.period === 'one_off' ? t('card.oneOff') : t('card.perYear')}</span>
+				<span>{result.period === 'one_off' ? t('card.oneOff') : result.period === 'pregnancy' ? t('card.perPregnancy') : t('card.perYear')}</span>
 			</p>
 		{/if}
 	</header>

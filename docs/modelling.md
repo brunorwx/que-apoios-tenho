@@ -81,7 +81,32 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
   Both points are from the Guia Prático Garantia para a Infância.
 - The 4.º escalão bonus for 2 children uses 39,28 € (Majorações guide, matching
   its totals). The main guide prints 9,28 €.
-- Pré-natal and bonificação por deficiência are not modelled.
+
+### Abono pré-natal
+
+- Same escalões and reference year as the abono, but the reference income
+  divides by (entitled children + babies expected + 1), as the pré-natal guide
+  says. The children's abono divides by (entitled children + 1); unborn babies
+  don't count there.
+- Per baby: 190,98 / 161,65 / 132,07 / 88,43 € a month (1.º–4.º), times the
+  number of babies; +35 % when the pregnant woman is the only adult.
+- Paid from the month after week 13 until the birth month (6 months for a
+  premature birth). We show 6 to 7 months: 6 is the guide's minimum, 7 is a
+  modelling assumption for a full-term pregnancy. Because it is paid per
+  pregnancy, it counts in the one-off total.
+- "Is pregnant" is one questionnaire answer; we do not check the week.
+
+### Bonificação por deficiência
+
+- Not income-tested. It uses its own question ("needs pedagogical or therapy
+  support"), not the 60 % disability flag, because the legal tests differ.
+- New requests: up to age 10, paid until the month before the 11th birthday,
+  so age 10 shows 1 to 12 months. Ages 11–23 qualify only if the bonificação
+  was already paid on 30/09/2019, which we can't know: we say so and point to
+  the PSI instead of estimating.
+- +50 % for single-parent households (Majorações guide).
+- Always "likely": the contribution record (12 of the last 14 months) or need
+  (non-contributory regime) is not collected.
 
 ## Tarifa social de energia
 
