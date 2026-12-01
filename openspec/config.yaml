@@ -1,0 +1,48 @@
+schema: spec-driven
+
+context: |
+  "Que apoios tenho?" — open-source benefits finder for Portugal. The full product brief
+  (goals, differentiation, MVP benefit set, data sources, quality bar) is in docs/brief.md.
+  Rules run client-side (Go -> WASM); no personal data leaves the device; no backend storage.
+  Every rule parameter lives in rules/params/<year>.yaml with source_url + verified_on and is
+  confirmed against an official source first (Diário da República > official guide > other).
+  User-facing copy is PT-PT; code, comments and docs are English.
+  Ask the maintainer before adding benefits outside the MVP set, backend storage, or
+  third-party services.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+rules:
+  tasks:
+    - Each benefit change lands its params, formula, golden file (>= 10 hand-computed cases) and docs together
+  specs:
+    - Benefit specs state thresholds by parameter name and legal article, not hard-coded figures, except in scenarios
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

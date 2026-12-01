@@ -3,3 +3,4 @@ cover.out
 *.test
 /dist/
 /apoios
+node_modules/

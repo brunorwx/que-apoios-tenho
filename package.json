@@ -1,0 +1,11 @@
+{
+  "name": "que-apoios-tenho-tools",
+  "private": true,
+  "description": "Repo tooling only (OpenSpec). The web app lives in web/.",
+  "scripts": {
+    "openspec": "openspec"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.1.0"
+  }
+}
