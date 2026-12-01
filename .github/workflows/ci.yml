@@ -44,3 +44,23 @@ jobs:
         run: ./scripts/build-wasm.sh
       - name: smoke test in Node
         run: node scripts/wasm-smoke.mjs
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ../scripts/build-wasm.sh
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: e2e, accessibility (axe, WCAG 2.2 AA) and no-data-leaves-the-device test
+        run: npm run test:e2e

@@ -96,3 +96,38 @@ func TestEvaluateJSON(t *testing.T) {
 		t.Errorf("meta incomplete: %+v", m)
 	}
 }
+
+func TestTotalsDeductPorta65FromApoioRenda(t *testing.T) {
+	typ := 1
+	in := HouseholdInput{
+		Municipality: "Lisboa",
+		Adults:       []PersonInput{{AgeOn31Dec: 28, IncomeCatA: decimal.NewFromInt(24000)}},
+		Housing: HousingInput{Tenure: "renting", Rent: &RentInput{
+			Monthly: decimal.NewFromInt(900), ContractDate: "2021-06-01", Typology: &typ,
+		}},
+	}
+	resp, err := Evaluate(in, params.MustDefault())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// apoio_renda 2 400 (capped), porta65 3 240–5 400: the apoio is fully
+	// absorbed, so the annual total is Porta 65 (+ IRS Jovem range).
+	var ar, p65, irs domain.Range
+	for _, r := range resp.Results {
+		switch r.RuleID {
+		case "apoio_renda":
+			ar = r.AnnualEUR
+		case "porta65_jovem":
+			p65 = r.AnnualEUR
+		case "irs_jovem":
+			irs = r.AnnualEUR
+		}
+	}
+	if ar.Max.IsZero() || p65.Max.IsZero() {
+		t.Fatalf("expected both supports: %+v %+v", ar, p65)
+	}
+	want := p65.Add(irs)
+	if !resp.TotalAnnual.Min.Equal(want.Min) || !resp.TotalAnnual.Max.Equal(want.Max) {
+		t.Errorf("total %+v, want %+v", resp.TotalAnnual, want)
+	}
+}

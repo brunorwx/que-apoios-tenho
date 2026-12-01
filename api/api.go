@@ -109,6 +109,8 @@ type Response struct {
 	Results           []domain.Result `json:"results"`
 	RulesLastVerified string          `json:"rules_last_verified"`
 	Disclaimer        string          `json:"disclaimer"`
+	// TotalNotes explains adjustments made to the totals (PT-PT).
+	TotalNotes []string `json:"total_notes,omitempty"`
 }
 
 // Validate checks the input for impossible values.
@@ -256,15 +258,45 @@ func Evaluate(in HouseholdInput, set *params.Set) (Response, error) {
 		RulesLastVerified: p.LastVerified(),
 		Disclaimer:        Disclaimer,
 	}
-	for _, r := range results {
+	contrib, notes := contributions(results)
+	resp.TotalNotes = notes
+	for i, r := range results {
 		if r.Status != domain.StatusEligible && r.Status != domain.StatusLikely {
 			continue
 		}
 		if r.Period == domain.PeriodOneOff {
-			resp.TotalOneOff = resp.TotalOneOff.Add(r.AnnualEUR)
+			resp.TotalOneOff = resp.TotalOneOff.Add(contrib[i])
 		} else {
-			resp.TotalAnnual = resp.TotalAnnual.Add(r.AnnualEUR)
+			resp.TotalAnnual = resp.TotalAnnual.Add(contrib[i])
 		}
 	}
 	return resp, nil
+}
+
+// contributions returns what each result adds to the totals, after known
+// interactions between supports. The apoio extraordinário à renda is reduced
+// by other IHRU rent supports (IHRU guide, "Outras questões"), so when Porta
+// 65 Jovem is also estimated, only the remainder of the apoio counts.
+func contributions(results []domain.Result) ([]domain.Range, []string) {
+	out := make([]domain.Range, len(results))
+	idx := map[string]int{}
+	for i, r := range results {
+		out[i] = r.AnnualEUR
+		idx[r.RuleID] = i
+	}
+	ar, okAR := idx["apoio_renda"]
+	p65, okP65 := idx["porta65_jovem"]
+	positive := func(i int) bool {
+		s := results[i].Status
+		return s == domain.StatusEligible || s == domain.StatusLikely
+	}
+	if okAR && okP65 && positive(ar) && positive(p65) {
+		a, p := results[ar].AnnualEUR, results[p65].AnnualEUR
+		out[ar] = domain.Range{
+			Min: domain.MaxDec(decimal.Zero, a.Min.Sub(p.Max)),
+			Max: domain.MaxDec(decimal.Zero, a.Max.Sub(p.Min)),
+		}
+		return out, []string{"Se receber o Porta 65 Jovem, o apoio extraordinário à renda é reduzido nesse valor; o total já tem isso em conta."}
+	}
+	return out, nil
 }

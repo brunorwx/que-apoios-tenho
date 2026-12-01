@@ -5,8 +5,8 @@ each is worth, whether it is automatic or must be requested, and how to apply.
 It covers several agencies (AT, Segurança Social, IHRU, DGEG/ERSE), every
 result is explained and cites its legal source, and nothing leaves your device.
 
-> Status: milestone 1. Rules engine with **IRS Jovem** and **IMT + IS jovem**
-> (2026), golden tests and a CLI. WASM and the web UI come next.
+> Status: all 7 MVP supports for 2026 run in the browser (WASM), with a PT-PT
+> questionnaire and grouped results. Features are tracked in `openspec/specs/`.
 
 ## Quick start
 
@@ -15,7 +15,23 @@ go run ./cmd/apoios eval examples/young-couple-buying.yaml
 go run ./cmd/apoios eval -json examples/young-couple-buying.yaml
 go run ./cmd/apoios params 2026      # every parameter with source + verification date
 go test -race ./...
+
+# web app (static, engine runs client-side)
+./scripts/build-wasm.sh          # engine.wasm (< 2 MB gz) + wasm_exec.js into web/static
+cd web && npm ci && npm run build && npm run preview
+npm run test:e2e                 # Playwright: flow, axe (WCAG 2.2 AA), no-data-leaves-the-device
+
+# optional HTTP API for third parties
+go run ./cmd/apoios-api          # POST /v1/evaluate, GET /v1/meta
+
+# official tables
+go run ./cmd/import-rmr -year 2026 -url <IHRU RendasMaximas PDF>
 ```
+
+## Feature tracking (OpenSpec)
+
+Specs live in `openspec/specs/`; each feature is an archived change in
+`openspec/changes/archive/`. Use the pinned CLI: `npx openspec list --specs`.
 
 ## Layout
 
@@ -25,8 +41,12 @@ rules/params/2026.yaml  parameters (data only): value, unit, validity, source_ur
 rules/params/           loader + validation (embedded in the binary; never fetched at runtime)
 rules/benefits/         one formula per support; no numeric literals allowed
 rules/testdata/golden/  input household -> expected result, per rule, per year (≥10 cases)
-api/                    wire DTOs + Evaluate: the single code path for CLI, WASM and HTTP
+api/                    wire DTOs + Evaluate/EvaluateJSON: the single code path for CLI, WASM and HTTP
 cmd/apoios/             CLI
+cmd/wasm/               browser build (globalThis.queApoios)
+cmd/apoios-api/         optional HTTP API
+cmd/import-rmr/         IHRU RMR PDF -> rules/params/<year>.rmr.yaml (records sha256)
+web/                    SvelteKit static site (PT-PT), Playwright + axe tests
 internal/lint/nomagic/  fails the tests if a number appears in rules/benefits/*.go
 docs/modelling.md       modelling assumptions and open ⚠ VERIFY items
 ```
