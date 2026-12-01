@@ -35,3 +35,14 @@ export const glossary = {
 } as const;
 
 export type GlossaryKey = keyof typeof glossary;
+
+export const glossaryEn: Record<GlossaryKey, { short: string; text: string }> = {
+	ias: { short: 'IAS', text: 'Social support index: a reference value (537,13 € in 2026) used to set the limits of many supports.' },
+	agregado: { short: 'household', text: 'The people who live with you and share expenses: usually a couple and their children or other dependents.' },
+	esforco: { short: 'effort rate', text: 'The share of monthly income spent on rent. E.g. 600 € rent on 1 500 € income = 40 %.' },
+	escalao: { short: 'bracket', text: 'Income band used to set a support amount: the lower the bracket, the higher the support.' },
+	rmr: { short: 'maximum reference rent', text: 'Maximum rent Porta 65 considers for your municipality and typology (T0 to T5).' },
+	kva: { short: 'contracted power', text: 'Shown on your electricity bill in kVA (e.g. 3,45 or 6,9 kVA).' },
+	catAB: { short: 'categories A and B', text: 'A: employment (salary). B: self-employment (recibos verdes). Use gross annual amounts.' },
+	dependente: { short: 'dependent', text: 'You are included on your parents’ IRS return instead of filing your own.' }
+};

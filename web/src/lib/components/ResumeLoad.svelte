@@ -2,6 +2,7 @@
 	// Shown on the intro screen when an encrypted save exists in this browser.
 	import { answers } from '#lib/answers.svelte.ts';
 	import { forget, load } from '#lib/resume.ts';
+	import { locale, t, tError } from '#lib/i18n.svelte.ts';
 
 	let { savedAt, onresumed, onforget }: { savedAt: string; onresumed: () => void; onforget: () => void } = $props();
 	let passphrase = $state('');
@@ -14,25 +15,25 @@
 			passphrase = '';
 			onresumed();
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = tError(err);
 		}
 	}
 	function discard() {
 		forget();
 		onforget();
 	}
-	const when = $derived(new Date(savedAt).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }));
+	const when = $derived(new Date(savedAt).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' }));
 </script>
 
 <section class="saved" aria-labelledby="saved-title">
-	<h2 id="saved-title">Tem respostas guardadas neste browser</h2>
-	<p class="help">Guardadas em {when}, cifradas com a sua palavra-passe.</p>
+	<h2 id="saved-title">{t('resume.found')}</h2>
+	<p class="help">{t('resume.when', { when })}</p>
 	<form onsubmit={resume}>
-		<label for="resume-load-pass">Palavra-passe</label>
+		<label for="resume-load-pass">{t('resume.passLoad')}</label>
 		<input id="resume-load-pass" type="password" autocomplete="current-password" bind:value={passphrase} />
 		<div class="actions">
-			<button type="submit">Continuar</button>
-			<button type="button" class="secondary" onclick={discard}>Apagar respostas guardadas</button>
+			<button type="submit">{t('resume.continue')}</button>
+			<button type="button" class="secondary" onclick={discard}>{t('resume.discard')}</button>
 		</div>
 	</form>
 	{#if error}<p class="error" role="alert">{error}</p>{/if}

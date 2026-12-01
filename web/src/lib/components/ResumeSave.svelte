@@ -2,6 +2,7 @@
 	// Opt-in, passphrase-encrypted save of the current answers on this device.
 	import { answers } from '#lib/answers.svelte.ts';
 	import { minPassphrase, save } from '#lib/resume.ts';
+	import { t, tError } from '#lib/i18n.svelte.ts';
 
 	let open = $state(false);
 	let passphrase = $state('');
@@ -13,10 +14,10 @@
 		busy = true;
 		try {
 			await save($state.snapshot(answers), passphrase);
-			message = 'Guardado, cifrado, só neste browser. Para continuar, use a mesma palavra-passe.';
+			message = t('resume.saved');
 			passphrase = '';
 		} catch (err) {
-			message = err instanceof Error ? err.message : String(err);
+			message = tError(err);
 		} finally {
 			busy = false;
 		}
@@ -24,15 +25,12 @@
 </script>
 
 <details class="resume no-print" bind:open>
-	<summary>Continuar mais tarde neste dispositivo</summary>
-	<p class="help">
-		Opcional. As respostas são cifradas aqui com uma palavra-passe sua e guardadas só neste browser; não são enviadas para lado
-		nenhum. Sem a palavra-passe ninguém as consegue ler, nem nós.
-	</p>
+	<summary>{t('resume.summary')}</summary>
+	<p class="help">{t('resume.help')}</p>
 	<form onsubmit={doSave} novalidate>
-		<label for="resume-pass">Palavra-passe (mínimo {minPassphrase()} caracteres)</label>
+		<label for="resume-pass">{t('resume.pass', { n: minPassphrase() })}</label>
 		<input id="resume-pass" type="password" autocomplete="new-password" minlength={minPassphrase()} bind:value={passphrase} />
-		<button type="submit" class="secondary" disabled={busy}>Guardar cifrado</button>
+		<button type="submit" class="secondary" disabled={busy}>{t('resume.save')}</button>
 	</form>
 	{#if message}<p role="status">{message}</p>{/if}
 </details>

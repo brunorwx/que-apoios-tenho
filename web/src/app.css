@@ -136,6 +136,14 @@ header.site {
 	margin: 0 auto;
 	padding: 0.75rem 1rem;
 }
+.header-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+button.lang {
+	min-height: 2.5rem;
+}
 .brand {
 	font-weight: 700;
 	font-size: 1.1rem;

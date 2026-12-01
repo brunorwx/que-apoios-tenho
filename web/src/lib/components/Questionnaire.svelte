@@ -1,21 +1,11 @@
 <script lang="ts">
 	import { answers, needsIRSJovemStep, setAdultCount } from '#lib/answers.svelte.ts';
+	import { locale, t } from '#lib/i18n.svelte.ts';
 	import Term from './Term.svelte';
 
 	let { municipalities, onsubmit }: { municipalities: string[]; onsubmit: () => void } = $props();
 
 	type StepId = 'local' | 'agregado' | 'adultos' | 'rendimentos' | 'irsjovem' | 'habitacao' | 'energia' | 'prestacoes' | 'rever';
-	const titles: Record<StepId, string> = {
-		local: 'Onde vive',
-		agregado: 'Quem vive consigo',
-		adultos: 'Idade e IRS',
-		rendimentos: 'Rendimentos',
-		irsjovem: 'Anos de rendimentos declarados',
-		habitacao: 'Habitação',
-		energia: 'Eletricidade e gás',
-		prestacoes: 'Apoios que já recebe',
-		rever: 'Rever respostas'
-	};
 
 	const steps = $derived(
 		(['local', 'agregado', 'adultos', 'rendimentos', 'irsjovem', 'habitacao', 'energia', 'prestacoes', 'rever'] as StepId[]).filter(
@@ -27,27 +17,25 @@
 	let error = $state('');
 	let heading: HTMLHeadingElement | undefined = $state();
 
-	const benefitOptions: { id: string; label: string }[] = [
-		{ id: 'abono', label: 'Abono de família' },
-		{ id: 'abono_1', label: 'Abono de família — 1.º escalão' },
-		{ id: 'rsi', label: 'Rendimento Social de Inserção (RSI)' },
-		{ id: 'csi', label: 'Complemento Solidário para Idosos (CSI)' },
-		{ id: 'psi', label: 'Prestação Social para a Inclusão (complemento)' },
-		{ id: 'desemprego', label: 'Subsídio de desemprego' },
-		{ id: 'pensao_social_invalidez', label: 'Pensão social de invalidez' },
-		{ id: 'pensao_social_velhice', label: 'Pensão social de velhice' },
-		{ id: 'porta65', label: 'Porta 65 Jovem' },
-		{ id: 'apoio_renda', label: 'Apoio extraordinário à renda' }
-	];
+	const benefitIds = [
+		'abono',
+		'abono_1',
+		'rsi',
+		'csi',
+		'psi',
+		'desemprego',
+		'pensao_social_invalidez',
+		'pensao_social_velhice',
+		'porta65',
+		'apoio_renda'
+	] as const;
 	const kvaOptions = ['1.15', '2.3', '3.45', '4.6', '5.75', '6.9', '10.35', '13.8', '17.25', '20.7'];
+	const tenures = ['renting', 'buying', 'owner', 'other'] as const;
 
 	function validate(): string {
-		if (current === 'adultos' && answers.adults.some((a) => a.age == null || a.age < 0 || a.age > 120))
-			return 'Indique a idade de cada adulto.';
-		if (current === 'habitacao' && answers.tenure === 'renting' && (answers.rent == null || answers.rent <= 0))
-			return 'Indique o valor da renda mensal.';
-		if (current === 'habitacao' && answers.tenure === 'buying' && (answers.price == null || answers.price <= 0))
-			return 'Indique o preço da casa.';
+		if (current === 'adultos' && answers.adults.some((a) => a.age == null || a.age < 0 || a.age > 120)) return t('err.age');
+		if (current === 'habitacao' && answers.tenure === 'renting' && (answers.rent == null || answers.rent <= 0)) return t('err.rent');
+		if (current === 'habitacao' && answers.tenure === 'buying' && (answers.price == null || answers.price <= 0)) return t('err.price');
 		return '';
 	}
 
@@ -65,24 +53,25 @@
 	}
 
 	const num = (v: string): number | null => (v.trim() === '' ? null : Number(v.replace(',', '.')));
-	const label = (i: number) => (answers.adults.length > 1 ? `Adulto ${i + 1}` : 'Você');
+	const label = (i: number) => (answers.adults.length > 1 ? t('q.adult', { n: i + 1 }) : t('q.you'));
+	const benefitsReview = $derived(answers.benefits.length ? answers.benefits.map((b) => t(`benefit.${b}` as never)).join(', ') : t('q.review.none'));
 </script>
 
 <form onsubmit={submit} novalidate aria-labelledby="step-title">
-	<p class="progress" aria-live="polite">Passo {index + 1} de {steps.length}</p>
+	<p class="progress" aria-live="polite">{t('step.progress', { n: index + 1, total: steps.length })}</p>
 	<progress max={steps.length} value={index + 1} aria-hidden="true"></progress>
-	<h2 id="step-title" tabindex="-1" bind:this={heading}>{titles[current]}</h2>
+	<h2 id="step-title" tabindex="-1" bind:this={heading}>{t(`step.${current}`)}</h2>
 
 	{#if current === 'local'}
-		<label for="municipality">Concelho onde vive (ou vai viver)</label>
-		<input id="municipality" list="municipalities" autocomplete="off" bind:value={answers.municipality} placeholder="Ex.: Lisboa" />
+		<label for="municipality">{t('q.municipality')}</label>
+		<input id="municipality" list="municipalities" autocomplete="off" bind:value={answers.municipality} placeholder={t('q.municipality.placeholder')} />
 		<datalist id="municipalities">
 			{#each municipalities as m (m)}<option value={m}></option>{/each}
 		</datalist>
-		<p class="help">Usado para a <Term term="rmr" /> do Porta 65. Pode deixar em branco.</p>
+		<p class="help">{t('q.municipality.help.pre')} <Term term="rmr" />{t('q.municipality.help.post')}</p>
 	{:else if current === 'agregado'}
 		<fieldset>
-			<legend>Quantos adultos fazem parte do <Term term="agregado" />?</legend>
+			<legend>{t('q.adults.legend.pre')} <Term term="agregado" />?</legend>
 			<div class="choices">
 				{#each [1, 2, 3, 4] as n (n)}
 					<label class="choice"><input type="radio" name="adults" value={n} checked={answers.adults.length === n} onchange={() => setAdultCount(n)} /> {n}</label>
@@ -90,128 +79,128 @@
 			</div>
 		</fieldset>
 		<fieldset>
-			<legend>Crianças e jovens a cargo</legend>
+			<legend>{t('q.children.legend')}</legend>
 			{#each answers.children as c, i (i)}
 				<div class="row">
-					<label for="child-{i}">Idade da criança {i + 1} (anos)</label>
+					<label for="child-{i}">{t('q.child.age', { n: i + 1 })}</label>
 					<input id="child-{i}" type="number" inputmode="numeric" min="0" max="30" value={c.age ?? ''} oninput={(e) => (c.age = num(e.currentTarget.value))} />
-					<button type="button" class="link" onclick={() => answers.children.splice(i, 1)}>Remover<span class="sr-only"> criança {i + 1}</span></button>
-					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> Tem incapacidade igual ou superior a 60 %</label>
+					<button type="button" class="link" onclick={() => answers.children.splice(i, 1)}>{t('q.child.remove')}<span class="sr-only"> {t('q.child.removeSr', { n: i + 1 })}</span></button>
+					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> {t('q.disability')}</label>
 				</div>
 			{/each}
-			<button type="button" class="secondary" onclick={() => answers.children.push({ age: null, disability: false })}>Adicionar criança</button>
+			<button type="button" class="secondary" onclick={() => answers.children.push({ age: null, disability: false })}>{t('q.child.add')}</button>
 		</fieldset>
 		{#if answers.adults.length === 1 && answers.children.length > 0}
-			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> Sou o único adulto responsável pelas crianças (família monoparental)</label>
+			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> {t('q.singleParent')}</label>
 		{/if}
 	{:else if current === 'adultos'}
 		{#each answers.adults as a, i (a.id)}
 			<fieldset>
 				<legend>{label(i)}</legend>
-				<label for="age-{i}">Idade a 31 de dezembro de {answers.year}</label>
+				<label for="age-{i}">{t('q.age', { year: answers.year })}</label>
 				<input id="age-{i}" type="number" inputmode="numeric" min="0" max="120" required value={a.age ?? ''} oninput={(e) => (a.age = num(e.currentTarget.value))} />
-				<label class="check"><input type="checkbox" bind:checked={a.irsDependent} /> É <Term term="dependente" /> na declaração de IRS dos pais</label>
-				<label class="check"><input type="checkbox" bind:checked={a.disability} /> Tem incapacidade igual ou superior a 60 %</label>
+				<label class="check"><input type="checkbox" bind:checked={a.irsDependent} /> {t('q.dependent.pre')} <Term term="dependente" /> {t('q.dependent.post')}</label>
+				<label class="check"><input type="checkbox" bind:checked={a.disability} /> {t('q.disability')}</label>
 			</fieldset>
 		{/each}
 	{:else if current === 'rendimentos'}
-		<p class="help">Valores brutos anuais de {answers.year}, antes de impostos. <Term term="catAB" label="O que são as categorias A e B?" /></p>
+		<p class="help">{t('q.income.help', { year: answers.year })} <Term term="catAB" label={t('q.income.catABLabel')} /></p>
 		{#each answers.adults as a, i (a.id)}
 			<fieldset>
 				<legend>{label(i)}</legend>
-				<label for="inc-a-{i}">Salário (categoria A), € por ano</label>
+				<label for="inc-a-{i}">{t('q.income.a')}</label>
 				<input id="inc-a-{i}" type="number" inputmode="decimal" min="0" value={a.incomeA ?? ''} oninput={(e) => (a.incomeA = num(e.currentTarget.value))} />
-				<label for="inc-b-{i}">Recibos verdes (categoria B), € por ano</label>
+				<label for="inc-b-{i}">{t('q.income.b')}</label>
 				<input id="inc-b-{i}" type="number" inputmode="decimal" min="0" value={a.incomeB ?? ''} oninput={(e) => (a.incomeB = num(e.currentTarget.value))} />
-				<label for="inc-p-{i}">Pensões, € por ano</label>
+				<label for="inc-p-{i}">{t('q.income.pension')}</label>
 				<input id="inc-p-{i}" type="number" inputmode="decimal" min="0" value={a.incomePension ?? ''} oninput={(e) => (a.incomePension = num(e.currentTarget.value))} />
 			</fieldset>
 		{/each}
-		<label for="prior">Opcional: rendimento bruto total do agregado em {answers.year - 1}, €</label>
+		<label for="prior">{t('q.income.prior', { year: answers.year - 1 })}</label>
 		<input id="prior" type="number" inputmode="decimal" min="0" value={answers.priorYearIncome ?? ''} oninput={(e) => (answers.priorYearIncome = num(e.currentTarget.value))} />
-		<label class="check"><input type="checkbox" bind:checked={answers.incomeDrop} /> O rendimento do agregado caiu mais de 20 % nos últimos meses</label>
-		<p class="help">O abono de família usa o rendimento do ano anterior; se não souber, estimamos com o deste ano.</p>
+		<label class="check"><input type="checkbox" bind:checked={answers.incomeDrop} /> {t('q.income.drop')}</label>
+		<p class="help">{t('q.income.priorHelp')}</p>
 	{:else if current === 'irsjovem'}
-		<p class="help">Para o IRS Jovem conta há quantos anos declara rendimentos de trabalho (A ou B) sem ser dependente.</p>
+		<p class="help">{t('q.irsjovem.help')}</p>
 		{#each answers.adults as a, i (a.id)}
 			{#if (a.age ?? 99) <= 36 && !a.irsDependent && ((a.incomeA ?? 0) > 0 || (a.incomeB ?? 0) > 0)}
-				<label for="years-{i}">{label(i)}: anos anteriores com rendimentos declarados</label>
-				<input id="years-{i}" type="number" inputmode="numeric" min="0" max="30" placeholder="Não sei" value={a.priorYears ?? ''} oninput={(e) => (a.priorYears = num(e.currentTarget.value))} />
+				<label for="years-{i}">{t('q.irsjovem.years', { who: label(i) })}</label>
+				<input id="years-{i}" type="number" inputmode="numeric" min="0" max="30" placeholder={t('q.dontKnow')} value={a.priorYears ?? ''} oninput={(e) => (a.priorYears = num(e.currentTarget.value))} />
 			{/if}
 		{/each}
 	{:else if current === 'habitacao'}
 		<fieldset>
-			<legend>Qual é a sua situação?</legend>
-			{#each [['renting', 'Arrendo a casa onde vivo'], ['buying', 'Vou comprar casa'], ['owner', 'Tenho casa própria'], ['other', 'Outra']] as [v, t] (v)}
-				<label class="choice block"><input type="radio" name="tenure" value={v} bind:group={answers.tenure} /> {t}</label>
+			<legend>{t('q.tenure.legend')}</legend>
+			{#each tenures as v (v)}
+				<label class="choice block"><input type="radio" name="tenure" value={v} bind:group={answers.tenure} /> {t(`q.tenure.${v}`)}</label>
 			{/each}
 		</fieldset>
 		{#if answers.tenure === 'renting'}
-			<label for="rent">Renda mensal, €</label>
+			<label for="rent">{t('q.rent')}</label>
 			<input id="rent" type="number" inputmode="decimal" min="0" required value={answers.rent ?? ''} oninput={(e) => (answers.rent = num(e.currentTarget.value))} />
-			<label for="contract">Data do contrato de arrendamento</label>
+			<label for="contract">{t('q.contract')}</label>
 			<input id="contract" type="date" bind:value={answers.rentContractDate} />
-			<p class="help">Contratos até 15/03/2023 podem ter o apoio extraordinário à renda.</p>
-			<label for="typology">Tipologia</label>
+			<p class="help">{t('q.contract.help')}</p>
+			<label for="typology">{t('q.typology')}</label>
 			<select id="typology" value={answers.typology ?? ''} onchange={(e) => (answers.typology = num(e.currentTarget.value))}>
-				<option value="">Não sei</option>
-				{#each [0, 1, 2, 3, 4, 5] as t (t)}<option value={t}>T{t}</option>{/each}
+				<option value="">{t('q.dontKnow')}</option>
+				{#each [0, 1, 2, 3, 4, 5] as ty (ty)}<option value={ty}>T{ty}</option>{/each}
 			</select>
 		{:else if answers.tenure === 'buying'}
-			<label for="price">Preço da casa, €</label>
+			<label for="price">{t('q.price')}</label>
 			<input id="price" type="number" inputmode="decimal" min="0" required value={answers.price ?? ''} oninput={(e) => (answers.price = num(e.currentTarget.value))} />
-			<label class="check"><input type="checkbox" bind:checked={answers.firstHome} /> É a primeira casa própria, para viver em permanência, e não tive casa nos últimos 3 anos</label>
+			<label class="check"><input type="checkbox" bind:checked={answers.firstHome} /> {t('q.firstHome')}</label>
 			{#if answers.adults.length > 1}
 				<fieldset>
-					<legend>Quem vai comprar?</legend>
+					<legend>{t('q.buyers.legend')}</legend>
 					{#each answers.adults as a, i (a.id)}
 						<label class="check"><input type="checkbox" value={a.id} bind:group={answers.buyerIds} /> {label(i)}</label>
 					{/each}
-					<p class="help">Se não escolher, consideramos todos os adultos.</p>
+					<p class="help">{t('q.buyers.help')}</p>
 				</fieldset>
 			{/if}
 		{/if}
 	{:else if current === 'energia'}
-		<label for="kva">Eletricidade: <Term term="kva" /></label>
+		<label for="kva">{t('q.kva.pre')} <Term term="kva" /></label>
 		<select id="kva" bind:value={answers.kva}>
-			<option value="">Não sei</option>
+			<option value="">{t('q.dontKnow')}</option>
 			{#each kvaOptions as k (k)}<option value={k}>{k.replace('.', ',')} kVA</option>{/each}
 		</select>
-		<label for="bill">Opcional: valor médio da fatura de eletricidade, € por mês</label>
+		<label for="bill">{t('q.bill')}</label>
 		<input id="bill" type="number" inputmode="decimal" min="0" value={answers.electricityBill ?? ''} oninput={(e) => (answers.electricityBill = num(e.currentTarget.value))} />
-		<label class="check"><input type="checkbox" bind:checked={answers.hasGas} /> Tenho gás natural canalizado</label>
+		<label class="check"><input type="checkbox" bind:checked={answers.hasGas} /> {t('q.gas')}</label>
 		{#if answers.hasGas}
-			<label for="gasbill">Opcional: valor médio da fatura de gás, € por mês</label>
+			<label for="gasbill">{t('q.gasbill')}</label>
 			<input id="gasbill" type="number" inputmode="decimal" min="0" value={answers.gasBill ?? ''} oninput={(e) => (answers.gasBill = num(e.currentTarget.value))} />
 		{/if}
 	{:else if current === 'prestacoes'}
 		<fieldset>
-			<legend>Alguém no agregado já recebe algum destes apoios?</legend>
-			{#each benefitOptions as b (b.id)}
-				<label class="check"><input type="checkbox" value={b.id} bind:group={answers.benefits} /> {b.label}</label>
+			<legend>{t('q.benefits.legend')}</legend>
+			{#each benefitIds as b (b)}
+				<label class="check"><input type="checkbox" value={b} bind:group={answers.benefits} /> {t(`benefit.${b}`)}</label>
 			{/each}
 		</fieldset>
 	{:else if current === 'rever'}
 		<dl class="review">
-			<dt>Concelho</dt><dd>{answers.municipality || '—'}</dd>
-			<dt>Adultos</dt><dd>{answers.adults.map((a) => `${a.age ?? '?'} anos`).join(', ')}</dd>
-			<dt>Crianças</dt><dd>{answers.children.length ? answers.children.map((c) => `${c.age ?? '?'} anos`).join(', ') : '—'}</dd>
-			<dt>Rendimento anual do agregado</dt>
-			<dd>{answers.adults.reduce((s, a) => s + (a.incomeA ?? 0) + (a.incomeB ?? 0) + (a.incomePension ?? 0), 0).toLocaleString('pt-PT')} €</dd>
-			<dt>Habitação</dt>
+			<dt>{t('q.review.municipality')}</dt><dd>{answers.municipality || '—'}</dd>
+			<dt>{t('q.review.adults')}</dt><dd>{answers.adults.map((a) => t('q.review.years', { n: a.age ?? '?' })).join(', ')}</dd>
+			<dt>{t('q.review.children')}</dt><dd>{answers.children.length ? answers.children.map((c) => t('q.review.years', { n: c.age ?? '?' })).join(', ') : '—'}</dd>
+			<dt>{t('q.review.income')}</dt>
+			<dd>{answers.adults.reduce((s, a) => s + (a.incomeA ?? 0) + (a.incomeB ?? 0) + (a.incomePension ?? 0), 0).toLocaleString(locale())} €</dd>
+			<dt>{t('q.review.housing')}</dt>
 			<dd>
-				{#if answers.tenure === 'renting'}Arrendada, {answers.rent ?? '?'} €/mês{:else if answers.tenure === 'buying'}Compra, {answers.price?.toLocaleString('pt-PT') ?? '?'} €{:else if answers.tenure === 'owner'}Casa própria{:else}—{/if}
+				{#if answers.tenure === 'renting'}{t('q.review.rented', { rent: answers.rent ?? '?' })}{:else if answers.tenure === 'buying'}{t('q.review.buying', { price: answers.price?.toLocaleString(locale()) ?? '?' })}{:else if answers.tenure === 'owner'}{t('q.review.owner')}{:else}—{/if}
 			</dd>
-			<dt>Apoios que já recebe</dt><dd>{answers.benefits.length || 'Nenhum'}</dd>
+			<dt>{t('q.review.benefits')}</dt><dd>{benefitsReview}</dd>
 		</dl>
-		<p class="help">As respostas ficam só neste separador do browser. Ao fechar, desaparecem.</p>
+		<p class="help">{t('q.review.help')}</p>
 	{/if}
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 
 	<div class="nav">
-		{#if index > 0}<button type="button" class="secondary" onclick={() => go(-1)}>Anterior</button>{/if}
-		<button type="submit">{current === 'rever' ? 'Ver resultados' : 'Seguinte'}</button>
+		{#if index > 0}<button type="button" class="secondary" onclick={() => go(-1)}>{t('nav.prev')}</button>{/if}
+		<button type="submit">{current === 'rever' ? t('nav.results') : t('nav.next')}</button>
 	</div>
 </form>
 

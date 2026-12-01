@@ -8,6 +8,7 @@
 	import ResumeLoad from '#lib/components/ResumeLoad.svelte';
 	import ResumeSave from '#lib/components/ResumeSave.svelte';
 	import { hasSaved } from '#lib/resume.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 
 	let municipalities: string[] = $state([]);
 	let engineError = $state('');
@@ -47,36 +48,40 @@
 </script>
 
 <svelte:head>
-	<title>Que apoios tenho? — apoios públicos em Portugal</title>
+	<title>{t('page.title')}</title>
 </svelte:head>
 
 {#if engineError}
-	<p class="error" role="alert">Ocorreu um problema: {engineError}</p>
+	<p class="error" role="alert">{t('page.error')} {engineError}</p>
 {/if}
 
 {#if session.view === 'intro'}
 	<section class="intro">
-		<h1>Que apoios tenho?</h1>
-		<p class="lead">Responda a algumas perguntas e veja que apoios públicos pode ter, quanto valem por ano e como os pedir.</p>
+		<h1>{t('intro.title')}</h1>
+		<p class="lead">{t('intro.lead')}</p>
 		<ul class="promises">
-			<li><strong>Cerca de 3 minutos</strong>, sem registo.</li>
-			<li><strong>Nada sai do seu dispositivo.</strong> As contas são feitas aqui, no seu browser.</li>
-			<li><strong>Vários organismos:</strong> Finanças, Segurança Social, Habitação e Energia.</li>
-			<li><strong>Explicado:</strong> porque tem (ou não) direito, com a lei de cada regra.</li>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- static, trusted dictionary strings -->
+			<li>{@html t('intro.p1')}</li>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<li>{@html t('intro.p2')}</li>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<li>{@html t('intro.p3')}</li>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+			<li>{@html t('intro.p4')}</li>
 		</ul>
 		{#if savedAt}
 			<ResumeLoad {savedAt} onresumed={() => (session.view = 'form')} onforget={() => (savedAt = undefined)} />
 		{/if}
-		<button type="button" class="primary" onclick={() => (session.view = 'form')}>Começar</button>
-		<p class="help">Apoios incluídos: IRS Jovem, isenção de IMT jovem, garantia pública na compra de casa, Porta 65 Jovem, apoio extraordinário à renda, abono de família e Garantia para a Infância, tarifa social de energia.</p>
+		<button type="button" class="primary" onclick={() => (session.view = 'form')}>{t('intro.start')}</button>
+		<p class="help">{t('intro.included')}</p>
 	</section>
 {:else if session.view === 'form'}
-	<h1 class="sr-only">Questionário</h1>
+	<h1 class="sr-only">{t('page.questionnaire')}</h1>
 	<Questionnaire {municipalities} onsubmit={showResults} />
-	{#if busy}<p aria-live="polite">A calcular…</p>{/if}
+	{#if busy}<p aria-live="polite">{t('page.calculating')}</p>{/if}
 	<ResumeSave />
 {:else if session.response}
-	<h1 class="sr-only">Resultados</h1>
+	<h1 class="sr-only">{t('page.results')}</h1>
 	<Results response={session.response} onedit={() => (session.view = 'form')} />
 	<ResumeSave />
 {/if}

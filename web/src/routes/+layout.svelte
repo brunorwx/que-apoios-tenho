@@ -6,6 +6,7 @@
 	import { session } from '#lib/session.svelte.ts';
 	import { SOURCE_URL } from '#lib/site.ts';
 	import { forget } from '#lib/resume.ts';
+	import { i18n, setLang, t } from '#lib/i18n.svelte.ts';
 
 	let { children } = $props();
 	let cleared = $state(false);
@@ -21,26 +22,35 @@
 	}
 </script>
 
-<a class="skip" href="#main">Saltar para o conteúdo</a>
+<a class="skip" href="#main">{t('skip')}</a>
 <header class="site">
-	<a class="brand" href={resolve('/')}>Que apoios tenho?</a>
-	<button type="button" class="danger" onclick={clearAll}>Apagar tudo</button>
+	<a class="brand" href={resolve('/')}>{t('brand')}</a>
+	<div class="header-actions">
+		<button
+			type="button"
+			class="link lang"
+			lang={i18n.lang === 'pt' ? 'en' : 'pt-PT'}
+			title={t('lang.switchLabel')}
+			onclick={() => setLang(i18n.lang === 'pt' ? 'en' : 'pt')}>{t('lang.switch')}</button
+		>
+		<button type="button" class="danger" onclick={clearAll}>{t('clearAll')}</button>
+	</div>
 </header>
-<p class="sr-only" aria-live="polite">{cleared ? 'Todas as respostas foram apagadas.' : ''}</p>
+<p class="sr-only" aria-live="polite">{cleared ? t('cleared') : ''}</p>
 
 <main id="main">
 	{@render children()}
 </main>
 
 <footer class="site no-print">
-	<nav aria-label="Rodapé">
-		<a href={resolve('/privacidade')}>Privacidade</a>
-		<a href={resolve('/metodologia')}>Como funciona e fontes</a>
+	<nav aria-label={t('footer.nav')}>
+		<a href={resolve('/privacidade')}>{t('footer.privacy')}</a>
+		<a href={resolve('/metodologia')}>{t('footer.method')}</a>
 	</nav>
-	<p>Projeto independente e de código aberto. Não é um serviço do Estado. As estimativas não são vinculativas.</p>
+	<p>{t('footer.independent')}</p>
 	<p>
-		Código sob a licença AGPL-3.0; regras e parâmetros sob CC BY 4.0.
-		{#if SOURCE_URL}<a href={SOURCE_URL} rel="noopener noreferrer">Ver o código-fonte</a>.{/if}
+		{t('footer.licence')}
+		{#if SOURCE_URL}<a href={SOURCE_URL} rel="noopener noreferrer">{t('footer.source')}</a>.{/if}
 	</p>
-	<p>Última verificação das regras: <span data-testid="last-verified">01/12/2026</span>.</p>
+	<p>{t('footer.verified')}: <span data-testid="last-verified">01/12/2026</span>.</p>
 </footer>

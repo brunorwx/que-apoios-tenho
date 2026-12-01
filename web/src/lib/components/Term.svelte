@@ -1,18 +1,20 @@
 <script lang="ts">
 	// Inline glossary term: a button that reveals a short plain-language definition.
-	import { glossary, type GlossaryKey } from '#lib/glossary.ts';
+	import { glossary, glossaryEn, type GlossaryKey } from '#lib/glossary.ts';
+	import { i18n } from '#lib/i18n.svelte.ts';
 
 	let { term, label }: { term: GlossaryKey; label?: string } = $props();
 	let open = $state(false);
 	const id = $props.id();
+	const entry = $derived(i18n.lang === 'en' ? glossaryEn[term] : glossary[term]);
 </script>
 
 <span class="term">
 	<button type="button" class="term-btn" aria-expanded={open} aria-controls={id} onclick={() => (open = !open)}>
-		{label ?? glossary[term].short}<span aria-hidden="true">ⓘ</span>
+		{label ?? entry.short}<span aria-hidden="true">ⓘ</span>
 	</button>
 	{#if open}
-		<span class="term-def" id={id} role="note">{glossary[term].text}</span>
+		<span class="term-def" id={id} role="note">{entry.text}</span>
 	{/if}
 </span>
 

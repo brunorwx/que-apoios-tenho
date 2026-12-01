@@ -1,15 +1,10 @@
 <script lang="ts">
 	import type { Result } from '#lib/types.ts';
 	import { formatDate, formatRange } from '#lib/format.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 
 	let { result }: { result: Result } = $props();
 
-	const statusLabel: Record<Result['status'], string> = {
-		eligible: 'Tem direito',
-		likely: 'Provavelmente tem direito',
-		not_eligible: 'Não tem direito',
-		need_more_info: 'Faltam dados'
-	};
 	const agencyLabel: Record<string, string> = {
 		AT: 'Finanças (AT)',
 		SS: 'Segurança Social',
@@ -25,16 +20,16 @@
 	<header>
 		<h3 id="{result.rule_id}-title">{result.name}</h3>
 		<p class="meta">
-			<span class="badge">{statusLabel[result.status]}</span>
+			<span class="badge">{t(`status.${result.status}`)}</span>
 			<span>{agencyLabel[result.agency] ?? result.agency}</span>
-			{#if result.mode === 'automatic'}<span class="badge auto">Automático</span>{/if}
+			{#if result.mode === 'automatic'}<span class="badge auto">{t('card.automatic')}</span>{/if}
 		</p>
 	</header>
 
 	{#if !isZero}
 		<p class="amount">
 			<strong>{formatRange(result.estimate_eur)}</strong>
-			<span>{result.period === 'one_off' ? 'uma vez' : 'por ano'}</span>
+			<span>{result.period === 'one_off' ? t('card.oneOff') : t('card.perYear')}</span>
 		</p>
 	{/if}
 
@@ -45,7 +40,7 @@
 	</ul>
 	{#if result.reasons.length > visible}
 		<details>
-			<summary>Ver todos os motivos ({result.reasons.length})</summary>
+			<summary>{t('card.allReasons', { n: result.reasons.length })}</summary>
 			<ul class="reasons">
 				{#each result.reasons.slice(visible) as r (r.code + r.text)}
 					<li>{r.text}</li>
@@ -55,23 +50,23 @@
 	{/if}
 
 	{#if result.near_miss}
-		<p class="nearmiss"><strong>Quase lá:</strong> {result.near_miss.text}</p>
+		<p class="nearmiss"><strong>{t('card.nearMiss')}</strong> {result.near_miss.text}</p>
 	{/if}
 	{#if result.deadline && result.status !== 'not_eligible'}
-		<p class="deadline"><strong>Prazo:</strong> {result.deadline}</p>
+		<p class="deadline"><strong>{t('card.deadline')}</strong> {result.deadline}</p>
 	{/if}
 
 	{#if result.status !== 'not_eligible'}
-		<p><a class="apply" href={result.how_to_apply.url} target="_blank" rel="noopener noreferrer">{result.how_to_apply.label}<span class="sr-only"> (abre noutra janela)</span></a></p>
+		<p><a class="apply" href={result.how_to_apply.url} target="_blank" rel="noopener noreferrer">{result.how_to_apply.label}<span class="sr-only"> {t('card.newWindow')}</span></a></p>
 	{/if}
 
 	<details class="sources">
-		<summary>Fonte legal e data de verificação</summary>
+		<summary>{t('card.sources')}</summary>
 		<ul>
 			{#each result.sources as s (s.label)}
 				<li>
 					{#if s.url.startsWith('https://')}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>{:else}{s.label}{/if}
-					— verificado em {formatDate(s.verified_on)}
+					— {t('card.verifiedOn', { date: formatDate(s.verified_on) })}
 				</li>
 			{/each}
 		</ul>

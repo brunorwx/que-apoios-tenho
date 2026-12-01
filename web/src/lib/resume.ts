@@ -2,6 +2,7 @@
 // with a passphrase the user chooses (PBKDF2-SHA-256 → AES-GCM-256) and only
 // the ciphertext is kept in this browser's localStorage. Nothing is sent
 // anywhere; without the passphrase the data cannot be read.
+// Errors carry i18n keys (resume.err.*).
 import type { Answers } from './answers.svelte.ts';
 
 const KEY = 'que-apoios-tenho.resume.v1';
@@ -53,27 +54,27 @@ export function hasSaved(): string | undefined {
 }
 
 export async function save(answers: Answers, passphrase: string): Promise<void> {
-	if (passphrase.length < MIN_PASSPHRASE) throw new Error(`A palavra-passe tem de ter pelo menos ${MIN_PASSPHRASE} caracteres.`);
+	if (passphrase.length < MIN_PASSPHRASE) throw new Error('resume.err.short');
 	const salt = crypto.getRandomValues(new Uint8Array(16));
 	const iv = crypto.getRandomValues(new Uint8Array(12));
 	const key = await deriveKey(passphrase, salt);
 	const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(answers))));
 	const blob: Blob = { v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct), savedAt: new Date().toISOString() };
 	const s = storage();
-	if (!s) throw new Error('Este browser não permite guardar dados localmente.');
+	if (!s) throw new Error('resume.err.storage');
 	s.setItem(KEY, JSON.stringify(blob));
 }
 
 export async function load(passphrase: string): Promise<Answers> {
 	const raw = storage()?.getItem(KEY);
-	if (!raw) throw new Error('Não há respostas guardadas neste browser.');
+	if (!raw) throw new Error('resume.err.none');
 	const blob = JSON.parse(raw) as Blob;
 	const key = await deriveKey(passphrase, unb64(blob.salt));
 	try {
 		const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.ct));
 		return JSON.parse(new TextDecoder().decode(pt)) as Answers;
 	} catch {
-		throw new Error('Palavra-passe errada.');
+		throw new Error('resume.err.wrong');
 	}
 }
 

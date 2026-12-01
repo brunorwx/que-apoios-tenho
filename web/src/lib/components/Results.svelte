@@ -2,6 +2,7 @@
 	import type { EngineResponse, Result } from '#lib/types.ts';
 	import { formatDate, formatRange } from '#lib/format.ts';
 	import ResultCard from './ResultCard.svelte';
+	import { i18n, t } from '#lib/i18n.svelte.ts';
 
 	let { response, onedit }: { response: EngineResponse; onedit: () => void } = $props();
 
@@ -9,29 +10,21 @@
 	const groups = $derived([
 		{
 			id: 'automatico',
-			title: 'Já deve estar a receber',
-			hint: 'Apoios automáticos. Se tem direito e não os está a receber, siga as indicações em cada cartão.',
 			items: response.results.filter((r) => positive(r) && r.mode === 'automatic')
 		},
 		{
 			id: 'pedir',
-			title: 'Pode pedir',
-			hint: 'Apoios que só recebe se os pedir.',
 			items: response.results.filter((r) => positive(r) && r.mode !== 'automatic')
 		},
 		{
 			id: 'quase',
-			title: 'Quase lá',
-			hint: 'Ficou perto de ter direito: veja o que teria de mudar.',
 			items: response.results.filter((r) => r.status === 'not_eligible' && r.near_miss)
 		},
 		{
 			id: 'mais-info',
-			title: 'Precisamos de mais informação',
-			hint: 'Volte atrás e complete as respostas indicadas.',
 			items: response.results.filter((r) => r.status === 'need_more_info')
 		}
-	]);
+	] as const);
 	const notApplicable = $derived(response.results.filter((r) => r.status === 'not_eligible' && !r.near_miss));
 	const hasOneOff = $derived(Number(response.total_one_off_eur.max) > 0);
 
@@ -40,33 +33,34 @@
 </script>
 
 <section aria-labelledby="results-title" class="results">
-	<h2 id="results-title" tabindex="-1" bind:this={heading}>Os seus resultados para {response.year}</h2>
+	<h2 id="results-title" tabindex="-1" bind:this={heading}>{t('results.title', { year: response.year })}</h2>
+	{#if i18n.lang === 'en'}<p class="notice">{t('results.ptNotice')}</p>{/if}
 
-	<div class="totals" role="group" aria-label="Totais estimados">
+	<div class="totals" role="group" aria-label={t('results.totals')}>
 		<p>
-			<span>Total estimado por ano</span>
+			<span>{t('results.totalAnnual')}</span>
 			<strong>{formatRange(response.total_annual_eur)}</strong>
 		</p>
 		{#if hasOneOff}
 			<p>
-				<span>Poupança única (compra de casa)</span>
+				<span>{t('results.totalOneOff')}</span>
 				<strong>{formatRange(response.total_one_off_eur)}</strong>
 			</p>
 		{/if}
 		{#each response.total_notes ?? [] as note (note)}<p class="disclaimer">{note}</p>{/each}
-		<p class="disclaimer">{response.disclaimer}</p>
+		<p class="disclaimer">{i18n.lang === 'en' ? 'Estimate, not binding. Guidance only: the official decision always belongs to the responsible agency.' : response.disclaimer}</p>
 	</div>
 
 	<div class="actions no-print">
-		<button type="button" class="secondary" onclick={onedit}>Alterar respostas</button>
-		<button type="button" class="secondary" onclick={() => window.print()}>Imprimir ou guardar em PDF</button>
+		<button type="button" class="secondary" onclick={onedit}>{t('results.edit')}</button>
+		<button type="button" class="secondary" onclick={() => window.print()}>{t('results.print')}</button>
 	</div>
 
 	{#each groups as g (g.id)}
 		{#if g.items.length}
 			<section aria-labelledby="g-{g.id}">
-				<h2 id="g-{g.id}">{g.title} <span class="count">({g.items.length})</span></h2>
-				<p class="hint">{g.hint}</p>
+				<h2 id="g-{g.id}">{t(`group.${g.id}`)} <span class="count">({g.items.length})</span></h2>
+				<p class="hint">{t(`group.${g.id}.hint`)}</p>
 				{#each g.items as r (r.rule_id)}
 					<ResultCard result={r} />
 				{/each}
@@ -76,14 +70,14 @@
 
 	{#if notApplicable.length}
 		<details class="na">
-			<summary><h2>Não se aplica <span class="count">({notApplicable.length})</span></h2></summary>
+			<summary><h2>{t('group.na')} <span class="count">({notApplicable.length})</span></h2></summary>
 			{#each notApplicable as r (r.rule_id)}
 				<ResultCard result={r} />
 			{/each}
 		</details>
 	{/if}
 
-	<p class="verified">Regras verificadas pela última vez em {formatDate(response.rules_last_verified)}.</p>
+	<p class="verified">{t('results.verified', { date: formatDate(response.rules_last_verified) })}</p>
 </section>
 
 <style>
@@ -130,6 +124,11 @@
 	.na summary {
 		cursor: pointer;
 		margin: 1rem 0;
+	}
+	.notice {
+		background: var(--surface-2);
+		border-left: 4px solid var(--accent);
+		padding: 0.5rem 0.75rem;
 	}
 	.verified {
 		color: var(--muted);
