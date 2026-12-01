@@ -2,7 +2,7 @@
 	import type { EngineResponse, Result } from '#lib/types.ts';
 	import { formatDate, formatRange } from '#lib/format.ts';
 	import ResultCard from './ResultCard.svelte';
-	import { i18n, t } from '#lib/i18n.svelte.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 
 	let { response, onedit }: { response: EngineResponse; onedit: () => void } = $props();
 
@@ -34,7 +34,6 @@
 
 <section aria-labelledby="results-title" class="results">
 	<h2 id="results-title" tabindex="-1" bind:this={heading}>{t('results.title', { year: response.year })}</h2>
-	{#if i18n.lang === 'en'}<p class="notice">{t('results.ptNotice')}</p>{/if}
 
 	<div class="totals" role="group" aria-label={t('results.totals')}>
 		<p>
@@ -48,7 +47,7 @@
 			</p>
 		{/if}
 		{#each response.total_notes ?? [] as note (note)}<p class="disclaimer">{note}</p>{/each}
-		<p class="disclaimer">{i18n.lang === 'en' ? 'Estimate, not binding. Guidance only: the official decision always belongs to the responsible agency.' : response.disclaimer}</p>
+		<p class="disclaimer">{response.disclaimer}</p>
 	</div>
 
 	<div class="actions no-print">
@@ -124,11 +123,6 @@
 	.na summary {
 		cursor: pointer;
 		margin: 1rem 0;
-	}
-	.notice {
-		background: var(--surface-2);
-		border-left: 4px solid var(--accent);
-		padding: 0.5rem 0.75rem;
 	}
 	.verified {
 		color: var(--muted);

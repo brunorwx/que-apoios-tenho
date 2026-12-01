@@ -1,7 +1,6 @@
 package benefits
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/shopspring/decimal"
@@ -96,22 +95,22 @@ type p65Outcome struct {
 func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	res := domain.Result{
 		RuleID:    r.ID(),
-		Name:      "Porta 65 Jovem (apoio à renda)",
+		Name:      tr(h, "Porta 65 Jovem (apoio à renda)"),
 		Agency:    r.Agency(),
 		Mode:      r.Mode(),
 		Status:    domain.StatusNotEligible,
 		Period:    domain.PeriodAnnual,
 		AnnualEUR: zeroRange(),
-		Deadline:  "Candidatura no Portal da Habitação; o apoio dura 12 meses e renova-se por candidatura anual (máximo 5 anos).",
+		Deadline:  tr(h, "Candidatura no Portal da Habitação; o apoio dura 12 meses e renova-se por candidatura anual (máximo 5 anos)."),
 		HowToApply: domain.Link{
-			Label: "Candidatar-se no Portal da Habitação (Porta 65 Jovem)",
+			Label: tr(h, "Candidatar-se no Portal da Habitação (Porta 65 Jovem)"),
 			URL:   "https://www.portaldahabitacao.pt/web/guest/porta-65-jovem",
 		},
 		SourceRefs: []domain.Source{p.Source(keyP65Points), p.Source(keyP65Rates), p.Source(keyP65RMR), p.Source(keyP65Equivalence)},
 	}
 	rent := h.Housing.Rent
 	if h.Housing.Tenure != domain.TenureRenting || rent == nil || rent.Monthly.Sign() <= 0 {
-		res.Reasons = []domain.Reason{{Code: "not_renting", Text: "Só se aplica a quem arrenda (ou vai arrendar) a casa onde vive.", Ref: "DL 308/2007"}}
+		res.Reasons = []domain.Reason{{Code: "not_renting", Text: tr(h, "Só se aplica a quem arrenda (ou vai arrendar) a casa onde vive."), Ref: "DL 308/2007"}}
 		return res
 	}
 	if reason, ok := r.agesOK(h, p); !ok {
@@ -120,13 +119,13 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 	}
 	if rent.Typology == nil || h.Municipality == "" {
 		res.Status = domain.StatusNeedMoreInfo
-		res.Reasons = []domain.Reason{{Code: "missing_location", Text: "Indique o concelho e a tipologia (T0–T5) da casa para calcular a renda máxima de referência."}}
+		res.Reasons = []domain.Reason{{Code: "missing_location", Text: tr(h, "Indique o concelho e a tipologia (T0–T5) da casa para calcular a renda máxima de referência.")}}
 		return res
 	}
 	rmr, ok := lookupCol(p, keyP65RMR, h.Municipality, *rent.Typology)
 	if !ok {
 		res.Status = domain.StatusNeedMoreInfo
-		res.Reasons = []domain.Reason{{Code: "unknown_municipality", Text: fmt.Sprintf("Não encontrámos a renda máxima de referência para %q, T%d.", h.Municipality, *rent.Typology), Ref: keyP65RMR}}
+		res.Reasons = []domain.Reason{{Code: "unknown_municipality", Text: tr(h, "Não encontrámos a renda máxima de referência para %q, T%d.", h.Municipality, *rent.Typology), Ref: keyP65RMR}}
 		return res
 	}
 	if reason, ok := r.typologyOK(h, rent, p); !ok {
@@ -179,30 +178,30 @@ func (r Porta65Jovem) Evaluate(h domain.Household, p domain.Params) domain.Resul
 	res.Reasons = append(res.Reasons,
 		domain.Reason{
 			Code: "rmr",
-			Text: fmt.Sprintf("Renda máxima de referência para T%d em %s: %s; o apoio incide sobre %s.", *rent.Typology, h.Municipality, domain.FormatEUR(rmr), domain.FormatEUR(shown.base)),
+			Text: tr(h, "Renda máxima de referência para T%d em %s: %s; o apoio incide sobre %s.", *rent.Typology, h.Municipality, domain.FormatEUR(rmr), domain.FormatEUR(shown.base)),
 			Ref:  keyP65RMR,
 		},
 		domain.Reason{
 			Code: "points",
-			Text: fmt.Sprintf("Pontuação estimada da candidatura: %s pontos → %d.º escalão, %s da renda no 1.º ano (desce nos anos seguintes).", shown.points.Round(0).String(), shown.escalao, domain.FormatPct(shown.pct)),
+			Text: tr(h, "Pontuação estimada da candidatura: %s pontos → %d.º escalão, %s da renda no 1.º ano (desce nos anos seguintes).", shown.points.Round(0).String(), shown.escalao, domain.FormatPct(shown.pct)),
 			Ref:  keyP65Points,
 		},
 	)
 	if !shown.pctHigh.Equal(shown.pct) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "majoracao",
-			Text: "Tem majoração por dependentes ou deficiência (e monoparentalidade, se for o caso) sobre a percentagem do apoio.",
+			Text: tr(h, "Tem majoração por dependentes ou deficiência (e monoparentalidade, se for o caso) sobre a percentagem do apoio."),
 			Ref:  keyP65Majoracoes,
 		})
 	}
 	res.Reasons = append(res.Reasons, domain.Reason{
 		Code: "competitive",
-		Text: "As candidaturas são aprovadas por pontuação até ao limite do orçamento. Zonas históricas ou do interior podem ter um acréscimo que aqui não contamos.",
+		Text: tr(h, "As candidaturas são aprovadas por pontuação até ao limite do orçamento. Zonas históricas ou do interior podem ter um acréscimo que aqui não contamos."),
 	})
 	if h.Receives(domain.BenefitApoioRenda) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "not_cumulative",
-			Text: "O Porta 65 não se acumula com outros apoios públicos à habitação; o apoio extraordinário à renda é reduzido pelo valor do Porta 65.",
+			Text: tr(h, "O Porta 65 não se acumula com outros apoios públicos à habitação; o apoio extraordinário à renda é reduzido pelo valor do Porta 65."),
 		})
 	}
 	return res
@@ -222,28 +221,28 @@ func (r Porta65Jovem) evaluateAt(h domain.Household, rent, rmr, annualIncome dec
 	case rm.GreaterThan(rmrLimit):
 		o := p65Outcome{reason: domain.Reason{
 			Code: "income_above_rmr_limit",
-			Text: fmt.Sprintf("O rendimento mensal do agregado (cerca de %s) é superior a %s × a renda máxima de referência (%s).", domain.FormatEUR(rm), p.Dec(keyP65RMRFactor), domain.FormatEUR(rmrLimit)),
+			Text: tr(h, "O rendimento mensal do agregado (cerca de %s) é superior a %s × a renda máxima de referência (%s).", domain.FormatEUR(rm), p.Dec(keyP65RMRFactor), domain.FormatEUR(rmrLimit)),
 			Ref:  keyP65RMRFactor,
 		}}
 		if withinNearMiss(rm, rmrLimit, p) {
-			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: fmt.Sprintf("Com um rendimento mensal até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(rmrLimit)), Threshold: &rmrLimit}
+			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: tr(h, "Com um rendimento mensal até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(rmrLimit)), Threshold: &rmrLimit}
 		}
 		return o
 	case rmc.GreaterThan(rmmgLimit):
 		o := p65Outcome{reason: domain.Reason{
 			Code: "income_above_limit",
-			Text: fmt.Sprintf("O rendimento mensal corrigido (cerca de %s, a dividir por %s pessoas-equivalentes) é superior a %s × o salário mínimo (%s).", domain.FormatEUR(rmc), equiv.String(), p.Dec(keyP65RMMGFactor), domain.FormatEUR(rmmgLimit)),
+			Text: tr(h, "O rendimento mensal corrigido (cerca de %s, a dividir por %s pessoas-equivalentes) é superior a %s × o salário mínimo (%s).", domain.FormatEUR(rmc), equiv.String(), p.Dec(keyP65RMMGFactor), domain.FormatEUR(rmmgLimit)),
 			Ref:  keyP65RMMGFactor,
 		}}
 		if withinNearMiss(rmc, rmmgLimit, p) {
 			t := rmmgLimit.Mul(equiv)
-			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: fmt.Sprintf("Com um rendimento mensal do agregado até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(t)), Threshold: &t}
+			o.nearMiss = &domain.NearMiss{Code: "income_near_limit", Text: tr(h, "Com um rendimento mensal do agregado até %s teria acesso ao Porta 65 Jovem.", domain.FormatEUR(t)), Threshold: &t}
 		}
 		return o
 	case rm.IsZero() || rent.Div(rm).GreaterThan(maxEffort):
 		return p65Outcome{reason: domain.Reason{
 			Code: "rent_above_effort_limit",
-			Text: fmt.Sprintf("A renda (%s) é superior a %s do rendimento mensal bruto (%s).", domain.FormatEUR(rent), domain.FormatPct(maxEffort), domain.FormatEUR(rm.Mul(maxEffort))),
+			Text: tr(h, "A renda (%s) é superior a %s do rendimento mensal bruto (%s).", domain.FormatEUR(rent), domain.FormatPct(maxEffort), domain.FormatEUR(rm.Mul(maxEffort))),
 			Ref:  keyP65MaxEffort,
 		}}
 	}
@@ -364,7 +363,7 @@ func (Porta65Jovem) typologyOK(h domain.Household, rent *domain.Rent, p domain.P
 	}
 	return domain.Reason{
 		Code: "typology_too_large",
-		Text: fmt.Sprintf("Para %d pessoa(s) a tipologia adequada vai até T%d; uma casa maior só é aceite se a renda couber na renda máxima dessa tipologia.", persons, adequate),
+		Text: tr(h, "Para %d pessoa(s) a tipologia adequada vai até T%d; uma casa maior só é aceite se a renda couber na renda máxima dessa tipologia.", persons, adequate),
 		Ref:  keyP65Typology,
 	}, false
 }
@@ -373,22 +372,22 @@ func (Porta65Jovem) typologyOK(h domain.Household, rent *domain.Rent, p domain.P
 // to 37 and the other up to 35.
 func (Porta65Jovem) agesOK(h domain.Household, p domain.Params) (domain.Reason, bool) {
 	if len(h.Adults) == 0 {
-		return domain.Reason{Code: "no_adults", Text: "Indique os adultos do agregado."}, false
+		return domain.Reason{Code: "no_adults", Text: tr(h, "Indique os adultos do agregado.")}, false
 	}
 	minAge, maxAge, coupleMax := p.Int(keyP65MinAge), p.Int(keyP65MaxAge), p.Int(keyP65CoupleMaxAge)
 	over := 0
 	for _, a := range h.Adults {
 		switch {
 		case a.AgeOn31Dec < minAge:
-			return domain.Reason{Code: "age_below_min", Text: fmt.Sprintf("Os candidatos têm de ter pelo menos %d anos.", minAge), Ref: keyP65MinAge}, false
+			return domain.Reason{Code: "age_below_min", Text: tr(h, "Os candidatos têm de ter pelo menos %d anos.", minAge), Ref: keyP65MinAge}, false
 		case a.AgeOn31Dec > coupleMax:
-			return domain.Reason{Code: "age_above_max", Text: fmt.Sprintf("O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
+			return domain.Reason{Code: "age_above_max", Text: tr(h, "O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
 		case a.AgeOn31Dec > maxAge:
 			over++
 		}
 	}
 	if over > 0 && (!h.IsCouple() || over != 1) {
-		return domain.Reason{Code: "age_above_max", Text: fmt.Sprintf("O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
+		return domain.Reason{Code: "age_above_max", Text: tr(h, "O Porta 65 Jovem é para jovens até aos %d anos (num casal, um pode ter até %d).", maxAge, coupleMax), Ref: keyP65MaxAge}, false
 	}
 	return domain.Reason{}, true
 }

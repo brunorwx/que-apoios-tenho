@@ -1,8 +1,6 @@
 package benefits
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 
 	"github.com/brunorwx/que-apoios-tenho/domain"
@@ -46,15 +44,15 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 
 	res := domain.Result{
 		RuleID:    r.ID(),
-		Name:      "Isenção de IMT e Imposto do Selo para jovens (compra de casa)",
+		Name:      tr(h, "Isenção de IMT e Imposto do Selo para jovens (compra de casa)"),
 		Agency:    r.Agency(),
 		Mode:      r.Mode(),
 		Status:    domain.StatusNotEligible,
 		Period:    domain.PeriodOneOff,
 		AnnualEUR: zeroRange(),
-		Deadline:  "Peça a isenção antes da escritura, na declaração de IMT.",
+		Deadline:  tr(h, "Peça a isenção antes da escritura, na declaração de IMT."),
 		HowToApply: domain.Link{
-			Label: "Pedir isenção de IMT e IS (gov.pt)",
+			Label: tr(h, "Pedir isenção de IMT e IS (gov.pt)"),
 			URL:   "https://www.gov.pt/servicos/pedir-isencao-imt-e-is",
 		},
 		SourceRefs: []domain.Source{
@@ -69,7 +67,7 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if h.Housing.Tenure != domain.TenureBuying || purchase == nil {
 		res.Reasons = []domain.Reason{{
 			Code: "not_buying",
-			Text: "Só se aplica a quem vai comprar casa para habitação própria e permanente.",
+			Text: tr(h, "Só se aplica a quem vai comprar casa para habitação própria e permanente."),
 			Ref:  "CIMT art. 9.º n.º 2",
 		}}
 		return res
@@ -77,7 +75,7 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if !purchase.FirstOwnPermanentHome {
 		res.Reasons = []domain.Reason{{
 			Code: "not_first_home",
-			Text: fmt.Sprintf("Só se aplica à primeira compra de habitação própria e permanente, sem ter tido casa própria nos últimos %d anos.", p.Int(keyIMTJovemLookback)),
+			Text: tr(h, "Só se aplica à primeira compra de habitação própria e permanente, sem ter tido casa própria nos últimos %d anos.", p.Int(keyIMTJovemLookback)),
 			Ref:  keyIMTJovemLookback,
 		}}
 		return res
@@ -85,7 +83,7 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	buyers := h.Buyers()
 	if len(buyers) == 0 || purchase.Price.Sign() <= 0 {
 		res.Status = domain.StatusNeedMoreInfo
-		res.Reasons = []domain.Reason{{Code: "missing_purchase_data", Text: "Indique o preço da casa e quem a vai comprar."}}
+		res.Reasons = []domain.Reason{{Code: "missing_purchase_data", Text: tr(h, "Indique o preço da casa e quem a vai comprar.")}}
 		return res
 	}
 
@@ -98,27 +96,27 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 		case b.IsIRSDependent:
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "buyer_dependent",
-				Text: label + ": quem é dependente para efeitos de IRS no ano da compra não tem direito à isenção.",
+				Text: tr(h, "%s: quem é dependente para efeitos de IRS no ano da compra não tem direito à isenção.", label),
 				Ref:  "CIMT art. 9.º n.º 2",
 			})
 		case b.AgeOn31Dec <= maxAge:
 			eligible++
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "buyer_age_ok",
-				Text: fmt.Sprintf("%s: tem %d anos a 31 de dezembro (limite: %d anos à data da escritura).", label, b.AgeOn31Dec, maxAge),
+				Text: tr(h, "%s: tem %d anos a 31 de dezembro (limite: %d anos à data da escritura).", label, b.AgeOn31Dec, maxAge),
 				Ref:  keyIMTJovemMaxAge,
 			})
 		case b.AgeOn31Dec == maxAge+1:
 			likely++
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "buyer_age_borderline",
-				Text: fmt.Sprintf("%s: faz %d anos este ano; só tem direito se a escritura for feita antes do seu aniversário.", label, b.AgeOn31Dec),
+				Text: tr(h, "%s: faz %d anos este ano; só tem direito se a escritura for feita antes do seu aniversário.", label, b.AgeOn31Dec),
 				Ref:  keyIMTJovemMaxAge,
 			})
 		default:
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "buyer_age_above_max",
-				Text: fmt.Sprintf("%s: tem %d anos; a isenção aplica-se até aos %d anos.", label, b.AgeOn31Dec, maxAge),
+				Text: tr(h, "%s: tem %d anos; a isenção aplica-se até aos %d anos.", label, b.AgeOn31Dec, maxAge),
 				Ref:  keyIMTJovemMaxAge,
 			})
 		}
@@ -131,14 +129,14 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if price.GreaterThan(partialLimit) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "price_above_limit",
-			Text: fmt.Sprintf("O valor de aquisição (%s) é superior a %s, acima do qual não há isenção.", domain.FormatEUR(price), domain.FormatEUR(partialLimit)),
+			Text: tr(h, "O valor de aquisição (%s) é superior a %s, acima do qual não há isenção.", domain.FormatEUR(price), domain.FormatEUR(partialLimit)),
 			Ref:  keyIMTHPPYoung,
 		})
 		if possibleShare.Sign() > 0 && withinNearMiss(price, partialLimit, p) {
 			saving := r.saving(partialLimit, p).Mul(possibleShare)
 			res.NearMiss = &domain.NearMiss{
 				Code:      "price_near_partial_limit",
-				Text:      fmt.Sprintf("Se o valor de aquisição fosse até %s, pouparia cerca de %s em IMT e Imposto do Selo.", domain.FormatEUR(partialLimit), domain.FormatEUR(saving)),
+				Text:      tr(h, "Se o valor de aquisição fosse até %s, pouparia cerca de %s em IMT e Imposto do Selo.", domain.FormatEUR(partialLimit), domain.FormatEUR(saving)),
 				Threshold: &partialLimit,
 			}
 		}
@@ -162,26 +160,26 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	case hpp.Tax(price).IsZero():
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "imt_exempt_anyway",
-			Text: fmt.Sprintf("Até %s qualquer comprador já está isento de IMT; o benefício jovem poupa-lhe o Imposto do Selo (%s).", domain.FormatEUR(hpp.FirstLimit()), domain.FormatPct(isRate)),
+			Text: tr(h, "Até %s qualquer comprador já está isento de IMT; o benefício jovem poupa-lhe o Imposto do Selo (%s).", domain.FormatEUR(hpp.FirstLimit()), domain.FormatPct(isRate)),
 			Ref:  keyIMTHPP,
 		})
 	case price.LessThanOrEqual(exemptLimit):
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "full_exemption",
-			Text: fmt.Sprintf("Valor até %s: isenção total de IMT e de Imposto do Selo.", domain.FormatEUR(exemptLimit)),
+			Text: tr(h, "Valor até %s: isenção total de IMT e de Imposto do Selo.", domain.FormatEUR(exemptLimit)),
 			Ref:  keyIMTHPPYoung,
 		})
 	default:
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "partial_exemption",
-			Text: fmt.Sprintf("Valor entre %s e %s: paga IMT e Imposto do Selo só sobre a parte acima de %s.", domain.FormatEUR(exemptLimit), domain.FormatEUR(partialLimit), domain.FormatEUR(exemptLimit)),
+			Text: tr(h, "Valor entre %s e %s: paga IMT e Imposto do Selo só sobre a parte acima de %s.", domain.FormatEUR(exemptLimit), domain.FormatEUR(partialLimit), domain.FormatEUR(exemptLimit)),
 			Ref:  keyIMTHPPYoung,
 		})
 		if withinNearMiss(price, exemptLimit, p) {
 			stillDue := r.dueYoung(price, p).Mul(possibleShare)
 			res.NearMiss = &domain.NearMiss{
 				Code:      "price_near_full_exemption",
-				Text:      fmt.Sprintf("Se o valor de aquisição fosse até %s, a isenção seria total. Com este valor, a parte abrangida pela isenção jovem ainda paga cerca de %s de IMT e Imposto do Selo.", domain.FormatEUR(exemptLimit), domain.FormatEUR(stillDue)),
+				Text:      tr(h, "Se o valor de aquisição fosse até %s, a isenção seria total. Com este valor, a parte abrangida pela isenção jovem ainda paga cerca de %s de IMT e Imposto do Selo.", domain.FormatEUR(exemptLimit), domain.FormatEUR(stillDue)),
 				Threshold: &exemptLimit,
 			}
 		}
@@ -189,13 +187,13 @@ func (r IMTJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if len(buyers) > 1 {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "split_between_buyers",
-			Text: "Com mais de um comprador, as condições são verificadas para cada um e o imposto é dividido em partes iguais.",
+			Text: tr(h, "Com mais de um comprador, as condições são verificadas para cada um e o imposto é dividido em partes iguais."),
 			Ref:  "CIMT art. 9.º n.º 4",
 		})
 	}
 	res.Reasons = append(res.Reasons, domain.Reason{
 		Code: "assumes_price_ge_vpt",
-		Text: "Estimativa feita com o preço de compra; se o valor patrimonial tributário (VPT) for maior, é esse que conta.",
+		Text: tr(h, "Estimativa feita com o preço de compra; se o valor patrimonial tributário (VPT) for maior, é esse que conta."),
 		Ref:  "CIMT art. 12.º",
 	})
 	return res

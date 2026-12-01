@@ -1,6 +1,6 @@
 // UI translations. PT-PT is the default (and what pages are prerendered in);
-// EN is chosen with the header switch and kept in memory only.
-// Rule explanations come from the engine in PT-PT.
+// EN is chosen with the header switch and kept in memory only. Rule
+// explanations are translated by the engine (lang sent with each evaluation).
 
 export type Lang = 'pt' | 'en';
 
@@ -135,7 +135,6 @@ const pt = {
 	'results.edit': 'Alterar respostas',
 	'results.print': 'Imprimir ou guardar em PDF',
 	'results.verified': 'Regras verificadas pela última vez em {date}.',
-	'results.ptNotice': '',
 	'group.automatico': 'Já deve estar a receber',
 	'group.automatico.hint': 'Apoios automáticos. Se tem direito e não os está a receber, siga as indicações em cada cartão.',
 	'group.pedir': 'Pode pedir',
@@ -301,7 +300,6 @@ const en: Record<Key, string> = {
 	'results.edit': 'Change answers',
 	'results.print': 'Print or save as PDF',
 	'results.verified': 'Rules last verified on {date}.',
-	'results.ptNotice': 'The explanations, deadlines and how-to-apply notes in each card come from the rules engine and are written in Portuguese.',
 	'group.automatico': 'You should already be receiving',
 	'group.automatico.hint': 'Automatic supports. If you qualify and aren’t receiving them, follow the steps on each card.',
 	'group.pedir': 'You can apply',

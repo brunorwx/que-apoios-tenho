@@ -1,8 +1,6 @@
 package benefits
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 
 	"github.com/brunorwx/que-apoios-tenho/domain"
@@ -52,15 +50,15 @@ type personOutcome struct {
 func (r IRSJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	res := domain.Result{
 		RuleID:    r.ID(),
-		Name:      "IRS Jovem",
+		Name:      tr(h, "IRS Jovem"),
 		Agency:    r.Agency(),
 		Mode:      r.Mode(),
 		Status:    domain.StatusNotEligible,
 		Period:    domain.PeriodAnnual,
 		AnnualEUR: zeroRange(),
-		Deadline:  "Na declaração de IRS do ano seguinte (pode pedir já à entidade patronal para reter menos IRS).",
+		Deadline:  tr(h, "Na declaração de IRS do ano seguinte (pode pedir já à entidade patronal para reter menos IRS)."),
 		HowToApply: domain.Link{
-			Label: "Assinalar o IRS Jovem na declaração de IRS (Portal das Finanças)",
+			Label: tr(h, "Assinalar o IRS Jovem na declaração de IRS (Portal das Finanças)"),
 			URL:   "https://www.portaldasfinancas.gov.pt/",
 		},
 		SourceRefs: []domain.Source{
@@ -71,12 +69,12 @@ func (r IRSJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	}
 	if len(h.Adults) == 0 {
 		res.Status = domain.StatusNeedMoreInfo
-		res.Reasons = []domain.Reason{{Code: "no_adults", Text: "Indique os adultos do agregado."}}
+		res.Reasons = []domain.Reason{{Code: "no_adults", Text: tr(h, "Indique os adultos do agregado.")}}
 		return res
 	}
 	for i, person := range h.Adults {
-		o := r.evaluatePerson(person, p)
-		label := personLabel(i)
+		o := r.evaluatePerson(h, person, p)
+		label := personLabel(h, i)
 		for _, reason := range o.reasons {
 			reason.Text = label + ": " + reason.Text
 			res.Reasons = append(res.Reasons, reason)
@@ -97,7 +95,7 @@ func (r IRSJovem) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	return res
 }
 
-func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOutcome {
+func (r IRSJovem) evaluatePerson(h domain.Household, person domain.Person, p domain.Params) personOutcome {
 	maxAge := p.Int(keyIRSJovemMaxAge)
 	maxYears := p.Int(keyIRSJovemMaxYears)
 	steps := p.Steps(keyIRSJovemSteps)
@@ -105,14 +103,14 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 	if person.IncomeCatA.Add(person.IncomeCatB).Sign() <= 0 {
 		return personOutcome{status: domain.StatusNotEligible, reasons: []domain.Reason{{
 			Code: "no_ab_income",
-			Text: "Só se aplica a rendimentos de trabalho por conta de outrem (categoria A) ou independente (categoria B).",
+			Text: tr(h, "Só se aplica a rendimentos de trabalho por conta de outrem (categoria A) ou independente (categoria B)."),
 			Ref:  "CIRS art. 12.º-B n.º 1",
 		}}}
 	}
 	if person.AgeOn31Dec > maxAge {
 		return personOutcome{status: domain.StatusNotEligible, reasons: []domain.Reason{{
 			Code: "age_above_max",
-			Text: fmt.Sprintf("Tem %d anos a 31 de dezembro; o IRS Jovem aplica-se até aos %d anos.", person.AgeOn31Dec, maxAge),
+			Text: tr(h, "Tem %d anos a 31 de dezembro; o IRS Jovem aplica-se até aos %d anos.", person.AgeOn31Dec, maxAge),
 			Ref:  keyIRSJovemMaxAge,
 		}}}
 	}
@@ -121,19 +119,19 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 			status: domain.StatusNotEligible,
 			reasons: []domain.Reason{{
 				Code: "is_dependent",
-				Text: "Quem é dependente na declaração dos pais não pode usar o IRS Jovem.",
+				Text: tr(h, "Quem é dependente na declaração dos pais não pode usar o IRS Jovem."),
 				Ref:  "CIRS art. 12.º-B n.º 1",
 			}},
 			nearMiss: &domain.NearMiss{
 				Code: "file_independently",
-				Text: "Se entregar a declaração de IRS em nome próprio (deixando de ser dependente), pode beneficiar do IRS Jovem. Compare as duas opções no simulador das Finanças.",
+				Text: tr(h, "Se entregar a declaração de IRS em nome próprio (deixando de ser dependente), pode beneficiar do IRS Jovem. Compare as duas opções no simulador das Finanças."),
 			},
 		}
 	}
 
 	ageReason := domain.Reason{
 		Code: "age_ok",
-		Text: fmt.Sprintf("Tem %d anos a 31 de dezembro (limite: %d) e não é dependente.", person.AgeOn31Dec, maxAge),
+		Text: tr(h, "Tem %d anos a 31 de dezembro (limite: %d) e não é dependente.", person.AgeOn31Dec, maxAge),
 		Ref:  keyIRSJovemMaxAge,
 	}
 
@@ -145,7 +143,7 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 			estimate: domain.Range{Min: lo.Min, Max: hi.Max},
 			reasons: []domain.Reason{ageReason, {
 				Code: "years_unknown",
-				Text: fmt.Sprintf("Não sabemos há quantos anos declara rendimentos; a isenção varia entre %s e %s consoante o ano.", domain.FormatPct(steps.Min()), domain.FormatPct(steps.Max())),
+				Text: tr(h, "Não sabemos há quantos anos declara rendimentos; a isenção varia entre %s e %s consoante o ano.", domain.FormatPct(steps.Min()), domain.FormatPct(steps.Max())),
 				Ref:  keyIRSJovemSteps,
 			}},
 		}
@@ -155,7 +153,7 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 	if yearIndex > maxYears {
 		return personOutcome{status: domain.StatusNotEligible, reasons: []domain.Reason{ageReason, {
 			Code: "years_exhausted",
-			Text: fmt.Sprintf("Já declarou rendimentos em %d anos; o IRS Jovem aplica-se nos primeiros %d.", *person.PriorYearsWithABIncome, maxYears),
+			Text: tr(h, "Já declarou rendimentos em %d anos; o IRS Jovem aplica-se nos primeiros %d.", *person.PriorYearsWithABIncome, maxYears),
 			Ref:  keyIRSJovemMaxYears,
 		}}}
 	}
@@ -164,27 +162,27 @@ func (r IRSJovem) evaluatePerson(person domain.Person, p domain.Params) personOu
 
 	reasons := []domain.Reason{ageReason, {
 		Code: "exemption_rate",
-		Text: fmt.Sprintf("Este é o seu %d.º ano de rendimentos: %s do rendimento fica isento de IRS.", yearIndex, domain.FormatPct(rate)),
+		Text: tr(h, "Este é o seu %d.º ano de rendimentos: %s do rendimento fica isento de IRS.", yearIndex, domain.FormatPct(rate)),
 		Ref:  keyIRSJovemSteps,
 	}}
 	capEUR := p.Dec(keyIAS).Mul(p.Dec(keyIRSJovemCapFactor))
 	if r.exemptBase(person, p).Mul(rate).GreaterThan(capEUR) {
 		reasons = append(reasons, domain.Reason{
 			Code: "cap_reached",
-			Text: fmt.Sprintf("A isenção está limitada a %s por ano (%s × IAS).", domain.FormatEUR(capEUR), p.Dec(keyIRSJovemCapFactor)),
+			Text: tr(h, "A isenção está limitada a %s por ano (%s × IAS).", domain.FormatEUR(capEUR), p.Dec(keyIRSJovemCapFactor)),
 			Ref:  keyIRSJovemCapFactor,
 		})
 	}
 	if est.Max.IsZero() {
 		reasons = append(reasons, domain.Reason{
 			Code: "no_tax_due",
-			Text: "Com este rendimento provavelmente já não pagaria IRS (mínimo de existência), por isso a poupança é pequena ou nula.",
+			Text: tr(h, "Com este rendimento provavelmente já não pagaria IRS (mínimo de existência), por isso a poupança é pequena ou nula."),
 			Ref:  keyIRSMinimoFloor,
 		})
 	} else if minimoMatters {
 		reasons = append(reasons, domain.Reason{
 			Code: "minimo_existencia_applies",
-			Text: "O mínimo de existência já reduz o seu rendimento coletável, por isso a poupança com o IRS Jovem é menor.",
+			Text: tr(h, "O mínimo de existência já reduz o seu rendimento coletável, por isso a poupança com o IRS Jovem é menor."),
 			Ref:  keyIRSMinimoFloor,
 		})
 	}

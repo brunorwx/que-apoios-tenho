@@ -1,7 +1,6 @@
 package benefits
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/shopspring/decimal"
@@ -72,22 +71,22 @@ type abonoOutcome struct {
 func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	res := domain.Result{
 		RuleID:    r.ID(),
-		Name:      "Abono de família (e Garantia para a Infância)",
+		Name:      tr(h, "Abono de família (e Garantia para a Infância)"),
 		Agency:    r.Agency(),
 		Mode:      r.Mode(),
 		Status:    domain.StatusNotEligible,
 		Period:    domain.PeriodAnnual,
 		AnnualEUR: zeroRange(),
-		Deadline:  "Peça nos 6 meses seguintes ao nascimento (ou ao facto que dá direito) para receber desde o início.",
+		Deadline:  tr(h, "Peça nos 6 meses seguintes ao nascimento (ou ao facto que dá direito) para receber desde o início."),
 		HowToApply: domain.Link{
-			Label: "Pedir na Segurança Social Direta (Família > Abono de família)",
+			Label: tr(h, "Pedir na Segurança Social Direta (Família > Abono de família)"),
 			URL:   "https://www.seg-social.pt/ptss/pssd/menu/ajuda/guias-praticos",
 		},
 		SourceRefs: []domain.Source{p.Source(keyAbAmounts), p.Source(keyAbFactors), p.Source(keyAbRefIAS), p.Source(keyGIMonthly)},
 	}
 	entitled, studying := r.entitledChildren(h, p)
 	if len(entitled) == 0 {
-		res.Reasons = []domain.Reason{{Code: "no_children", Text: "Só se aplica a agregados com crianças ou jovens a cargo.", Ref: keyAbMaxAgeStudy}}
+		res.Reasons = []domain.Reason{{Code: "no_children", Text: tr(h, "Só se aplica a agregados com crianças ou jovens a cargo."), Ref: keyAbMaxAgeStudy}}
 		return res
 	}
 
@@ -102,14 +101,14 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if best.escalao > len(limits) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "income_above_4th_escalao",
-			Text: fmt.Sprintf("O rendimento de referência (cerca de %s por pessoa contada) está acima do 4.º escalão (%s), por isso não há abono.", domain.FormatEUR(best.refIncome), domain.FormatEUR(limits[len(limits)-1])),
+			Text: tr(h, "O rendimento de referência (cerca de %s por pessoa contada) está acima do 4.º escalão (%s), por isso não há abono.", domain.FormatEUR(best.refIncome), domain.FormatEUR(limits[len(limits)-1])),
 			Ref:  keyAbFactors,
 		})
 		threshold := limits[len(limits)-1].Mul(decimal.NewFromInt(int64(len(entitled) + 1)))
 		if withinNearMiss(income, threshold, p) {
 			res.NearMiss = &domain.NearMiss{
 				Code:      "income_near_4th_escalao",
-				Text:      fmt.Sprintf("Se o rendimento anual do agregado em %d fosse até %s, teria direito ao abono (4.º escalão).", refYear, domain.FormatEUR(threshold)),
+				Text:      tr(h, "Se o rendimento anual do agregado em %d fosse até %s, teria direito ao abono (4.º escalão).", refYear, domain.FormatEUR(threshold)),
 				Threshold: &threshold,
 			}
 		}
@@ -119,7 +118,7 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	if best.yearly.IsZero() {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "no_amount_for_age",
-			Text: fmt.Sprintf("No %d.º escalão o abono só é pago até aos 72 meses (6 anos) da criança.", best.escalao),
+			Text: tr(h, "No %d.º escalão o abono só é pago até aos 72 meses (6 anos) da criança.", best.escalao),
 			Ref:  keyAbAmounts,
 		})
 		return res
@@ -129,53 +128,53 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	} else {
 		res.Status = domain.StatusEligible
 	}
-	escalaoText := fmt.Sprintf("%d.º escalão", best.escalao)
+	escalaoText := tr(h, "%d.º escalão", best.escalao)
 	if best.escalao != worst.escalao {
-		escalaoText = fmt.Sprintf("entre o %d.º e o %d.º escalão", best.escalao, worst.escalao)
+		escalaoText = tr(h, "entre o %d.º e o %d.º escalão", best.escalao, worst.escalao)
 	}
 	res.Reasons = append(res.Reasons,
 		domain.Reason{
 			Code: "escalao",
-			Text: fmt.Sprintf("Rendimento de referência ≈ %s (rendimento do agregado ÷ %d): %s.", domain.FormatEUR(r.refIncome(income, len(entitled))), len(entitled)+1, escalaoText),
+			Text: tr(h, "Rendimento de referência ≈ %s (rendimento do agregado ÷ %d): %s.", domain.FormatEUR(r.refIncome(income, len(entitled))), len(entitled)+1, escalaoText),
 			Ref:  keyAbFactors,
 		},
 		domain.Reason{
 			Code: "income_reference_year",
-			Text: fmt.Sprintf("Para pedidos feitos em %d conta o rendimento de %d (IAS de %s).", h.Year, refYear, domain.FormatEUR(p.Dec(keyAbRefIAS))),
+			Text: tr(h, "Para pedidos feitos em %d conta o rendimento de %d (IAS de %s).", h.Year, refYear, domain.FormatEUR(p.Dec(keyAbRefIAS))),
 			Ref:  keyAbIncomeLag,
 		},
 	)
 	if proxy {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "income_proxy",
-			Text: fmt.Sprintf("Não indicou o rendimento de %d; usámos o rendimento atual como aproximação.", refYear),
+			Text: tr(h, "Não indicou o rendimento de %d; usámos o rendimento atual como aproximação.", refYear),
 		})
 	}
 	if h.SingleParent {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "monoparental",
-			Text: fmt.Sprintf("Família monoparental: o abono é majorado em %s.", domain.FormatPct(p.Dec(keyAbMonoIncrease))),
+			Text: tr(h, "Família monoparental: o abono é majorado em %s.", domain.FormatPct(p.Dec(keyAbMonoIncrease))),
 			Ref:  keyAbMonoIncrease,
 		})
 	}
 	if best.garantia {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "garantia_infancia",
-			Text: fmt.Sprintf("Rendimento de referência abaixo de %s: inclui a Garantia para a Infância (pelo menos %s por mês por criança até aos 18 anos).", domain.FormatEUR(r.garantiaLimit(p)), domain.FormatEUR(p.Dec(keyGIMonthly))),
+			Text: tr(h, "Rendimento de referência abaixo de %s: inclui a Garantia para a Infância (pelo menos %s por mês por criança até aos 18 anos).", domain.FormatEUR(r.garantiaLimit(p)), domain.FormatEUR(p.Dec(keyGIMonthly))),
 			Ref:  keyGIIncomeFactor,
 		})
 	}
 	if len(studying) > 0 {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "requires_studying",
-			Text: fmt.Sprintf("Jovens com mais de %d anos só têm direito se estiverem a estudar (prova escolar em julho).", p.Int(keyAbMaxAge)),
+			Text: tr(h, "Jovens com mais de %d anos só têm direito se estiverem a estudar (prova escolar em julho).", p.Int(keyAbMaxAge)),
 			Ref:  keyAbMaxAge,
 		})
 	}
 	if h.Receives(domain.BenefitAbono) || h.Receives(domain.BenefitAbono1) {
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "already_receiving",
-			Text: "Indicou que já recebe abono: confirme que o escalão está atualizado (é reavaliado todos os anos).",
+			Text: tr(h, "Indicou que já recebe abono: confirme que o escalão está atualizado (é reavaliado todos os anos)."),
 		})
 	}
 	return res

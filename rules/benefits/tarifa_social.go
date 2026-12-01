@@ -1,8 +1,6 @@
 package benefits
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 
 	"github.com/brunorwx/que-apoios-tenho/domain"
@@ -59,22 +57,22 @@ func (q tsQualification) ok() bool { return q.declared || q.computed || q.income
 func (r TarifaSocial) Evaluate(h domain.Household, p domain.Params) domain.Result {
 	res := domain.Result{
 		RuleID:    r.ID(),
-		Name:      "Tarifa social de energia (eletricidade e gás natural)",
+		Name:      tr(h, "Tarifa social de energia (eletricidade e gás natural)"),
 		Agency:    r.Agency(),
 		Mode:      r.Mode(),
 		Status:    domain.StatusNotEligible,
 		Period:    domain.PeriodAnnual,
 		AnnualEUR: zeroRange(),
-		Deadline:  "Automático: o desconto deve aparecer identificado na fatura.",
+		Deadline:  tr(h, "Automático: o desconto deve aparecer identificado na fatura."),
 		HowToApply: domain.Link{
-			Label: "É automático: em caso de dúvida contacte a DGEG — Tarifa Social",
+			Label: tr(h, "É automático: em caso de dúvida contacte a DGEG — Tarifa Social"),
 			URL:   "https://www.dgeg.gov.pt/pt/areas-transversais/politicas-de-protecao-ao-consumidor-de-energia/tarifa-social-de-energia/",
 		},
 		SourceRefs: []domain.Source{p.Source(keyTSIncomeLimit), p.Source(keyTSElecDiscount), p.Source(keyTSGasDiscount)},
 	}
 	if len(h.Adults) == 0 {
 		res.Status = domain.StatusNeedMoreInfo
-		res.Reasons = []domain.Reason{{Code: "no_adults", Text: "Indique os adultos do agregado."}}
+		res.Reasons = []domain.Reason{{Code: "no_adults", Text: tr(h, "Indique os adultos do agregado.")}}
 		return res
 	}
 
@@ -90,25 +88,25 @@ func (r TarifaSocial) Evaluate(h domain.Household, p domain.Params) domain.Resul
 	case !elecQ.ok():
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "electricity_not_qualified",
-			Text: fmt.Sprintf("Eletricidade: não recebe nenhuma das prestações que dão acesso e o rendimento anual (cerca de %s) é superior ao limite de %s para o seu agregado.", domain.FormatEUR(householdIncome(h, p.Dec(keyCatBGlobal))), domain.FormatEUR(r.incomeLimit(h, p))),
+			Text: tr(h, "Eletricidade: não recebe nenhuma das prestações que dão acesso e o rendimento anual (cerca de %s) é superior ao limite de %s para o seu agregado.", domain.FormatEUR(householdIncome(h, p.Dec(keyCatBGlobal))), domain.FormatEUR(r.incomeLimit(h, p))),
 			Ref:  keyTSIncomeLimit,
 		})
 		if limit := r.incomeLimit(h, p); withinNearMiss(householdIncome(h, p.Dec(keyCatBGlobal)), limit, p) {
 			res.NearMiss = &domain.NearMiss{
 				Code:      "income_near_limit",
-				Text:      fmt.Sprintf("Com um rendimento anual do agregado até %s teria direito à tarifa social de eletricidade.", domain.FormatEUR(limit)),
+				Text:      tr(h, "Com um rendimento anual do agregado até %s teria direito à tarifa social de eletricidade.", domain.FormatEUR(limit)),
 				Threshold: &limit,
 			}
 		}
 	case kva != nil && kva.GreaterThan(maxKVA):
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "power_above_limit",
-			Text: fmt.Sprintf("Eletricidade: a potência contratada (%s kVA) é superior a %s kVA.", kva.String(), maxKVA.String()),
+			Text: tr(h, "Eletricidade: a potência contratada (%s kVA) é superior a %s kVA.", kva.String(), maxKVA.String()),
 			Ref:  keyTSMaxKVA,
 		})
 		res.NearMiss = &domain.NearMiss{
 			Code:      "reduce_power",
-			Text:      fmt.Sprintf("Se reduzir a potência contratada para %s kVA ou menos, passa a ter direito à tarifa social de eletricidade.", maxKVA.String()),
+			Text:      tr(h, "Se reduzir a potência contratada para %s kVA ou menos, passa a ter direito à tarifa social de eletricidade.", maxKVA.String()),
 			Threshold: &maxKVA,
 		}
 	default:
@@ -116,13 +114,13 @@ func (r TarifaSocial) Evaluate(h domain.Household, p domain.Params) domain.Resul
 		certain = certain && elecQ.declared && kva != nil
 		res.Reasons = append(res.Reasons, domain.Reason{
 			Code: "electricity_eligible",
-			Text: fmt.Sprintf("Eletricidade: %s; desconto médio de %s na fatura (sem taxas e impostos), mais isenção do IEC.", elecQ.reason, domain.FormatPct(p.Dec(keyTSElecDiscount))),
+			Text: tr(h, "Eletricidade: %s; desconto médio de %s na fatura (sem taxas e impostos), mais isenção do IEC.", elecQ.reason, domain.FormatPct(p.Dec(keyTSElecDiscount))),
 			Ref:  keyTSElecDiscount,
 		})
 		if kva == nil {
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "power_unknown",
-				Text: fmt.Sprintf("Confirme na fatura que a potência contratada é até %s kVA.", maxKVA.String()),
+				Text: tr(h, "Confirme na fatura que a potência contratada é até %s kVA.", maxKVA.String()),
 				Ref:  keyTSMaxKVA,
 			})
 		}
@@ -135,13 +133,13 @@ func (r TarifaSocial) Evaluate(h domain.Household, p domain.Params) domain.Resul
 			certain = certain && gasQ.declared
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "gas_eligible",
-				Text: fmt.Sprintf("Gás natural: %s; desconto médio de %s (baixa pressão, consumo até %s m³ por ano).", gasQ.reason, domain.FormatPct(p.Dec(keyTSGasDiscount)), p.Dec(keyTSGasMaxM3).String()),
+				Text: tr(h, "Gás natural: %s; desconto médio de %s (baixa pressão, consumo até %s m³ por ano).", gasQ.reason, domain.FormatPct(p.Dec(keyTSGasDiscount)), p.Dec(keyTSGasMaxM3).String()),
 				Ref:  keyTSGasDiscount,
 			})
 		} else {
 			res.Reasons = append(res.Reasons, domain.Reason{
 				Code: "gas_not_qualified",
-				Text: "Gás natural: só tem direito quem recebe CSI, RSI, prestações de desemprego, abono de família do 1.º escalão ou pensão social de invalidez / complemento da PSI.",
+				Text: tr(h, "Gás natural: só tem direito quem recebe CSI, RSI, prestações de desemprego, abono de família do 1.º escalão ou pensão social de invalidez / complemento da PSI."),
 			})
 		}
 	}
@@ -157,7 +155,7 @@ func (r TarifaSocial) Evaluate(h domain.Household, p domain.Params) domain.Resul
 	}
 	res.Reasons = append(res.Reasons, domain.Reason{
 		Code: "automatic_check",
-		Text: "É automático. Se não vê o desconto na fatura, peça um comprovativo à Segurança Social ou às Finanças e entregue-o ao seu comercializador; em caso de dúvida, contacte a DGEG.",
+		Text: tr(h, "É automático. Se não vê o desconto na fatura, peça um comprovativo à Segurança Social ou às Finanças e entregue-o ao seu comercializador; em caso de dúvida, contacte a DGEG."),
 	})
 	return res
 }
@@ -181,14 +179,14 @@ func (TarifaSocial) incomeLimit(h domain.Household, p domain.Params) decimal.Dec
 func (r TarifaSocial) qualifyElectricity(h domain.Household, p domain.Params) tsQualification {
 	for _, b := range tsElectricityBenefits {
 		if h.Receives(b) {
-			return tsQualification{declared: true, reason: "recebe uma prestação que dá acesso"}
+			return tsQualification{declared: true, reason: tr(h, "recebe uma prestação que dá acesso")}
 		}
 	}
 	if best, _, ok := AbonoEscalao(h, p); ok && best <= len(Abono{}.limits(p)) {
-		return tsQualification{computed: true, reason: "pode ter direito a abono de família, que dá acesso"}
+		return tsQualification{computed: true, reason: tr(h, "pode ter direito a abono de família, que dá acesso")}
 	}
 	if householdIncome(h, p.Dec(keyCatBGlobal)).LessThanOrEqual(r.incomeLimit(h, p)) {
-		return tsQualification{income: true, reason: fmt.Sprintf("o rendimento anual do agregado está abaixo do limite de %s", domain.FormatEUR(r.incomeLimit(h, p)))}
+		return tsQualification{income: true, reason: tr(h, "o rendimento anual do agregado está abaixo do limite de %s", domain.FormatEUR(r.incomeLimit(h, p)))}
 	}
 	return tsQualification{}
 }
@@ -196,11 +194,11 @@ func (r TarifaSocial) qualifyElectricity(h domain.Household, p domain.Params) ts
 func (TarifaSocial) qualifyGas(h domain.Household, p domain.Params) tsQualification {
 	for _, b := range tsGasBenefits {
 		if h.Receives(b) {
-			return tsQualification{declared: true, reason: "recebe uma prestação que dá acesso"}
+			return tsQualification{declared: true, reason: tr(h, "recebe uma prestação que dá acesso")}
 		}
 	}
 	if best, _, ok := AbonoEscalao(h, p); ok && best == 1 {
-		return tsQualification{computed: true, reason: "pode ter direito a abono de família do 1.º escalão, que dá acesso"}
+		return tsQualification{computed: true, reason: tr(h, "pode ter direito a abono de família do 1.º escalão, que dá acesso")}
 	}
 	return tsQualification{}
 }

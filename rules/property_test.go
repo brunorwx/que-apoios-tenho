@@ -2,6 +2,7 @@ package rules_test
 
 import (
 	"math/rand/v2"
+	"strings"
 	"testing"
 	"time"
 
@@ -208,5 +209,38 @@ func TestPropertyIRSJovemMonotonic(t *testing.T) {
 			t.Fatalf("saving fell from %s to %s at income %s", prev, got, income)
 		}
 		prev = got
+	}
+}
+
+// English explanations contain no Portuguese: every user-facing string in EN
+// mode must come from the catalog.
+func TestPropertyEnglishHasNoPortuguese(t *testing.T) {
+	set := params.MustDefault()
+	r := rand.New(rand.NewPCG(7, 8))
+	markers := []string{" não ", " que ", " é ", " rendimento", " renda ", " anos"}
+	for range propertyRuns / 4 {
+		h := randomHousehold(r, 2026)
+		h.Lang = domain.LangEN
+		results, err := rules.Evaluate(h, set)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, res := range results {
+			// Names keep the official Portuguese programme name in brackets.
+			texts := []string{res.Deadline, res.HowToApply.Label}
+			for _, rs := range res.Reasons {
+				texts = append(texts, rs.Text)
+			}
+			if res.NearMiss != nil {
+				texts = append(texts, res.NearMiss.Text)
+			}
+			for _, s := range texts {
+				for _, m := range markers {
+					if strings.Contains(" "+s+" ", m) {
+						t.Fatalf("%s: Portuguese in English text %q", res.RuleID, s)
+					}
+				}
+			}
+		}
 	}
 }

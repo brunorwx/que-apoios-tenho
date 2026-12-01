@@ -8,7 +8,7 @@
 	import ResumeLoad from '#lib/components/ResumeLoad.svelte';
 	import ResumeSave from '#lib/components/ResumeSave.svelte';
 	import { hasSaved } from '#lib/resume.ts';
-	import { t } from '#lib/i18n.svelte.ts';
+	import { i18n, t } from '#lib/i18n.svelte.ts';
 
 	let municipalities: string[] = $state([]);
 	let engineError = $state('');
@@ -25,6 +25,16 @@
 		}
 	});
 
+	// Re-evaluate in the new language when it changes on the results page.
+	let shownLang = i18n.lang;
+	$effect(() => {
+		const lang = i18n.lang;
+		if (lang !== shownLang) {
+			shownLang = lang;
+			if (session.view === 'results') void showResults();
+		}
+	});
+
 	function titleCase(s: string): string {
 		const small = new Set(['DE', 'DA', 'DO', 'DAS', 'DOS', 'E', 'A']);
 		return s
@@ -37,7 +47,7 @@
 	async function showResults() {
 		busy = true;
 		try {
-			session.response = await evaluate(toHousehold(answers));
+			session.response = await evaluate({ ...toHousehold(answers), lang: i18n.lang });
 			session.view = 'results';
 		} catch (e) {
 			engineError = e instanceof Error ? e.message : String(e);

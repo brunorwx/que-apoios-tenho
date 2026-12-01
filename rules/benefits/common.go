@@ -3,8 +3,6 @@
 package benefits
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 
 	"github.com/brunorwx/que-apoios-tenho/domain"
@@ -34,14 +32,14 @@ func rank(s domain.Status) int {
 	return 0
 }
 
-// personLabel names an adult in PT-PT reasons ("Adulto 1").
-func personLabel(i int) string { return fmt.Sprintf("Adulto %d", i+1) }
+// personLabel names an adult in reasons ("Adulto 1" / "Adult 1").
+func personLabel(h domain.Household, i int) string { return tr(h, "Adulto %d", i+1) }
 
 // adultLabel names an adult by their position in the household.
 func adultLabel(h domain.Household, id string) string {
 	for i, a := range h.Adults {
 		if a.ID == id {
-			return personLabel(i)
+			return personLabel(h, i)
 		}
 	}
 	return id

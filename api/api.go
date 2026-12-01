@@ -16,6 +16,23 @@ import (
 // Disclaimer is shown with every response.
 const Disclaimer = "Estimativa, não vinculativa. Serve apenas de orientação: a decisão oficial cabe sempre à entidade responsável."
 
+// DisclaimerEN is the English disclaimer.
+const DisclaimerEN = "Estimate, not binding. Guidance only: the official decision always belongs to the responsible agency."
+
+const (
+	noteNotCumulativePT = "O Porta 65 Jovem e o Porta 65+ não se acumulam; o total conta só o de maior valor."
+	noteNotCumulativeEN = "Porta 65 Jovem and Porta 65+ cannot be combined; the total counts only the larger one."
+	noteRentReducedPT   = "Se receber o Porta 65, o apoio extraordinário à renda é reduzido nesse valor; o total já tem isso em conta."
+	noteRentReducedEN   = "If you receive Porta 65, the extraordinary rent support is reduced by that amount; the total already accounts for it."
+)
+
+func pick(lang domain.Lang, pt, en string) string {
+	if lang == domain.LangEN {
+		return en
+	}
+	return pt
+}
+
 const (
 	maxPlausibleAge = 120
 	maxTypology     = 5
@@ -32,6 +49,8 @@ func knownBenefit(b string) bool {
 
 // HouseholdInput is the wire format (JSON and YAML) of a household.
 type HouseholdInput struct {
+	// Lang is "pt" (default) or "en" and selects the language of explanations.
+	Lang         string        `json:"lang,omitempty" yaml:"lang,omitempty"`
 	Year         int           `json:"year" yaml:"year"`
 	Municipality string        `json:"municipality,omitempty" yaml:"municipality,omitempty"`
 	Adults       []PersonInput `json:"adults" yaml:"adults"`
@@ -122,6 +141,9 @@ func (in HouseholdInput) Validate() error {
 	if len(in.Adults) == 0 {
 		return fmt.Errorf("at least one adult is required")
 	}
+	if in.Lang != "" && in.Lang != string(domain.LangPT) && in.Lang != string(domain.LangEN) {
+		return fmt.Errorf("lang: want \"pt\" or \"en\"")
+	}
 	seen := map[string]bool{}
 	for i, a := range in.Adults {
 		if a.AgeOn31Dec < 0 || a.AgeOn31Dec > maxPlausibleAge {
@@ -188,7 +210,12 @@ func (in HouseholdInput) Validate() error {
 
 // ToDomain maps the input to the domain model.
 func (in HouseholdInput) ToDomain() domain.Household {
+	lang := domain.LangPT
+	if in.Lang == string(domain.LangEN) {
+		lang = domain.LangEN
+	}
 	h := domain.Household{
+		Lang:         lang,
 		Year:         in.Year,
 		Municipality: in.Municipality,
 		SingleParent: in.SingleParent,
@@ -262,9 +289,9 @@ func Evaluate(in HouseholdInput, set *params.Set) (Response, error) {
 		TotalOneOff:       domain.Range{Min: decimal.Zero, Max: decimal.Zero},
 		Results:           results,
 		RulesLastVerified: p.LastVerified(),
-		Disclaimer:        Disclaimer,
+		Disclaimer:        pick(domain.Lang(in.Lang), Disclaimer, DisclaimerEN),
 	}
-	contrib, notes := contributions(results)
+	contrib, notes := contributions(results, domain.Lang(in.Lang))
 	resp.TotalNotes = notes
 	for i, r := range results {
 		if r.Status != domain.StatusEligible && r.Status != domain.StatusLikely {
@@ -285,7 +312,7 @@ func Evaluate(in HouseholdInput, set *params.Set) (Response, error) {
 //     art. 6.º n.º 5): only the larger one counts.
 //   - The apoio extraordinário à renda is reduced by other IHRU rent supports
 //     (IHRU guide), so only its remainder counts.
-func contributions(results []domain.Result) ([]domain.Range, []string) {
+func contributions(results []domain.Result, lang domain.Lang) ([]domain.Range, []string) {
 	out := make([]domain.Range, len(results))
 	idx := map[string]int{}
 	for i, r := range results {
@@ -312,7 +339,7 @@ func contributions(results []domain.Result) ([]domain.Range, []string) {
 			ihru, other = m, j
 		}
 		out[other] = domain.Range{Min: decimal.Zero, Max: decimal.Zero}
-		notes = append(notes, "O Porta 65 Jovem e o Porta 65+ não se acumulam; o total conta só o de maior valor.")
+		notes = append(notes, pick(lang, noteNotCumulativePT, noteNotCumulativeEN))
 	case okJ:
 		ihru = j
 	case okM:
@@ -324,7 +351,7 @@ func contributions(results []domain.Result) ([]domain.Range, []string) {
 			Min: domain.MaxDec(decimal.Zero, a.Min.Sub(p.Max)),
 			Max: domain.MaxDec(decimal.Zero, a.Max.Sub(p.Min)),
 		}
-		notes = append(notes, "Se receber o Porta 65, o apoio extraordinário à renda é reduzido nesse valor; o total já tem isso em conta.")
+		notes = append(notes, pick(lang, noteRentReducedPT, noteRentReducedEN))
 	}
 	return out, notes
 }

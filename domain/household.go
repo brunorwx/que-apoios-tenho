@@ -8,8 +8,18 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// Lang is the language of user-facing text in results.
+type Lang string
+
+const (
+	LangPT Lang = "pt"
+	LangEN Lang = "en"
+)
+
 // Household is everything the questionnaire collects about one "agregado".
 type Household struct {
+	// Lang selects the language of explanations (default PT-PT).
+	Lang Lang
 	// Year is the evaluation year (the tax/benefit year the user asks about).
 	Year int
 	// Municipality is the municipality name as in the IHRU RMR table (matching
