@@ -1,0 +1,4 @@
+- [x] 1.1 Read AT Ofício-Circulado 40129/2026; add Tabelas IV and V with sources
+- [x] 1.2 Municipality → autonomous region lookup
+- [x] 1.3 Select tables by region; IS deduction as a range in the regions
+- [x] 1.4 Hand-computed golden cases (Funchal, Ponta Delgada, Angra, Calheta, both Lagoas); property bound covers the regions
