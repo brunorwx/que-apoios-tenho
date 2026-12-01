@@ -13,7 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 func TestDetectsAndUpdatesDrift(t *testing.T) {

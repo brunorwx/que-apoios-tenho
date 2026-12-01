@@ -5,7 +5,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // Porta 65 Jovem — DL 308/2007 and Portaria 277-A/2010 (IHRU, apply).

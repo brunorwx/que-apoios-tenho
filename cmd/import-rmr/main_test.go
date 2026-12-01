@@ -8,7 +8,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 func TestRenderLoadsAsParams(t *testing.T) {

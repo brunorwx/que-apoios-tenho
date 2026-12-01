@@ -4,9 +4,9 @@ package rules
 import (
 	"fmt"
 
-	"que-apoios-tenho/domain"
-	"que-apoios-tenho/rules/benefits"
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/rules/benefits"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 // All returns every implemented rule, in display order.

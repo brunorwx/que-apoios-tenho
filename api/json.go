@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 // EvaluateJSON is the transport-neutral entry point used by the WASM build

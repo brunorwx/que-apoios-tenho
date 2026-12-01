@@ -1,0 +1,67 @@
+name: deploy-pages
+
+# Builds the static site (engine as WASM, runs in the browser) and publishes it
+# to GitHub Pages at https://brunorwx.github.io/que-apoios-tenho/.
+# Deploys only after the Go tests and the e2e/accessibility/privacy tests pass.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  BASE_PATH: /que-apoios-tenho
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: go tests (golden, property, no-magic-numbers)
+        run: go test -race ./...
+      - name: build engine (WASM, size budget)
+        run: ./scripts/build-wasm.sh
+      - name: install web deps
+        working-directory: web
+        run: npm ci
+      - name: type-check
+        working-directory: web
+        run: npm run check
+      - name: e2e, axe and privacy tests under the Pages base path
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: build site
+        working-directory: web
+        run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

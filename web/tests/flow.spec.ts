@@ -22,7 +22,7 @@ test('delete everything clears answers', async ({ page }) => {
 });
 
 test('validation asks for the age', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('./');
 	await page.getByRole('button', { name: 'Começar' }).click();
 	await page.getByRole('button', { name: 'Seguinte' }).click();
 	await page.getByRole('button', { name: 'Seguinte' }).click();
@@ -31,7 +31,7 @@ test('validation asks for the age', async ({ page }) => {
 });
 
 test('glossary terms explain jargon', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('./');
 	await page.getByRole('button', { name: 'Começar' }).click();
 	await page.getByRole('button', { name: /renda máxima de referência/ }).click();
 	await expect(page.getByRole('note')).toContainText('Porta 65');

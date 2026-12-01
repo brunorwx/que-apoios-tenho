@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"que-apoios-tenho/api"
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/api"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 const maxBody = 64 << 10 // 64 KiB is far more than any household needs

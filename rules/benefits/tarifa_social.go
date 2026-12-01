@@ -5,7 +5,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // Tarifa social de energia — DL 138-A/2010 (electricity) and DL 101/2011

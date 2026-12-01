@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /** Fills the questionnaire for a young tenant in Lisboa and opens the results. */
 export async function fillYoungTenant(page: Page, opts: { income?: string } = {}) {
-	await page.goto('/');
+	await page.goto('./');
 	await page.getByRole('button', { name: 'Começar' }).click();
 
 	// 1. Onde vive

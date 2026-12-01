@@ -1,4 +1,4 @@
-module que-apoios-tenho
+module github.com/brunorwx/que-apoios-tenho
 
 go 1.26.1
 

@@ -6,7 +6,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // Abono de família para crianças e jovens + Garantia para a Infância — DL

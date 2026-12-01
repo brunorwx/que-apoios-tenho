@@ -15,7 +15,7 @@ import (
 	"github.com/shopspring/decimal"
 	"gopkg.in/yaml.v3"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 //go:embed *.yaml

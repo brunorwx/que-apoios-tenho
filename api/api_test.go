@@ -7,8 +7,8 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 func TestEvaluateTotalsAndDefaults(t *testing.T) {

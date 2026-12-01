@@ -28,6 +28,23 @@ go run ./cmd/apoios-api          # POST /v1/evaluate, GET /v1/meta
 go run ./cmd/import-rmr -year 2026 -url <IHRU RendasMaximas PDF>
 ```
 
+## Deploy (GitHub Pages)
+
+The site is fully static. `.github/workflows/deploy-pages.yml` runs on every
+push to `main`: Go tests, WASM build, type-check, and the Playwright e2e,
+axe and privacy tests. It then publishes `web/build` to
+<https://brunorwx.github.io/que-apoios-tenho/>.
+
+One-time setup:
+
+1. Create the public repo `brunorwx/que-apoios-tenho` and push `main`.
+2. Under **Settings → Pages → Build and deployment → Source**, choose
+   **GitHub Actions**.
+3. Optional: create a `rule-drift` label for the monthly drift PRs.
+
+To build locally under the same sub-path:
+`BASE_PATH=/que-apoios-tenho npm --prefix web run build`.
+
 ## Feature tracking (OpenSpec)
 
 Specs live in `openspec/specs/`; each feature is an archived change in

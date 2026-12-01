@@ -5,7 +5,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // IMT + Imposto do Selo jovem — Código do IMT art. 9.º n.os 2 a 5 and art. 17.º

@@ -5,7 +5,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // Apoio extraordinário à renda — DL 20-B/2023 (IHRU, paid by SS, automatic).

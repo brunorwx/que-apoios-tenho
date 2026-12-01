@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 func TestAPI(t *testing.T) {

@@ -3,7 +3,7 @@ package benefits
 import (
 	"fmt"
 
-	"que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/domain"
 )
 
 // Garantia pública — crédito habitação jovem. Decreto-Lei n.º 44/2024 (State

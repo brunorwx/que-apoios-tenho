@@ -9,10 +9,10 @@ import (
 	"github.com/shopspring/decimal"
 	"gopkg.in/yaml.v3"
 
-	"que-apoios-tenho/api"
-	"que-apoios-tenho/domain"
-	"que-apoios-tenho/rules"
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/api"
+	"github.com/brunorwx/que-apoios-tenho/domain"
+	"github.com/brunorwx/que-apoios-tenho/rules"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 type goldenFile struct {

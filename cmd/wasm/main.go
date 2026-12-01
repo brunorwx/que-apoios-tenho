@@ -12,8 +12,8 @@ import (
 	"encoding/json"
 	"syscall/js"
 
-	"que-apoios-tenho/api"
-	"que-apoios-tenho/rules/params"
+	"github.com/brunorwx/que-apoios-tenho/api"
+	"github.com/brunorwx/que-apoios-tenho/rules/params"
 )
 
 func main() {
