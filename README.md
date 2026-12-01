@@ -111,3 +111,15 @@ the no-magic-numbers lint.
 Guidance only. Estimates are not binding. The official decision always belongs
 to the responsible agency. This project is not affiliated with or endorsed by
 the Portuguese government.
+
+## Licence
+
+- **Code** (Go engine, CLI, API, WASM, web app): [GNU AGPL-3.0](LICENSE)
+  (`AGPL-3.0-only`). If you run a modified version as a network service, you
+  must offer its source to its users (§13). The site's footer links to the
+  source through `SOURCE_URL` in `web/src/lib/site.ts`; set it before
+  deploying.
+- **Rules data** (`rules/params/*.yaml`, `rules/sources.yaml`,
+  `rules/testdata/`, `openspec/specs/`): [CC BY 4.0](LICENSE-DATA). The
+  underlying legal values come from public official sources, which are cited
+  per parameter.
