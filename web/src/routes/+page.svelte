@@ -5,12 +5,17 @@
 	import { session } from '#lib/session.svelte.ts';
 	import Questionnaire from '#lib/components/Questionnaire.svelte';
 	import Results from '#lib/components/Results.svelte';
+	import ResumeLoad from '#lib/components/ResumeLoad.svelte';
+	import ResumeSave from '#lib/components/ResumeSave.svelte';
+	import { hasSaved } from '#lib/resume.ts';
 
 	let municipalities: string[] = $state([]);
 	let engineError = $state('');
 	let busy = $state(false);
+	let savedAt: string | undefined = $state();
 
 	onMount(async () => {
+		savedAt = hasSaved();
 		try {
 			await loadEngine();
 			municipalities = (await meta()).municipalities.map(titleCase);
@@ -59,6 +64,9 @@
 			<li><strong>Vários organismos:</strong> Finanças, Segurança Social, Habitação e Energia.</li>
 			<li><strong>Explicado:</strong> porque tem (ou não) direito, com a lei de cada regra.</li>
 		</ul>
+		{#if savedAt}
+			<ResumeLoad {savedAt} onresumed={() => (session.view = 'form')} onforget={() => (savedAt = undefined)} />
+		{/if}
 		<button type="button" class="primary" onclick={() => (session.view = 'form')}>Começar</button>
 		<p class="help">Apoios incluídos: IRS Jovem, isenção de IMT jovem, garantia pública na compra de casa, Porta 65 Jovem, apoio extraordinário à renda, abono de família e Garantia para a Infância, tarifa social de energia.</p>
 	</section>
@@ -66,9 +74,11 @@
 	<h1 class="sr-only">Questionário</h1>
 	<Questionnaire {municipalities} onsubmit={showResults} />
 	{#if busy}<p aria-live="polite">A calcular…</p>{/if}
+	<ResumeSave />
 {:else if session.response}
 	<h1 class="sr-only">Resultados</h1>
 	<Results response={session.response} onedit={() => (session.view = 'form')} />
+	<ResumeSave />
 {/if}
 
 <style>

@@ -5,12 +5,14 @@
 	import { reset } from '#lib/answers.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 	import { SOURCE_URL } from '#lib/site.ts';
+	import { forget } from '#lib/resume.ts';
 
 	let { children } = $props();
 	let cleared = $state(false);
 
 	function clearAll() {
 		reset();
+		forget();
 		session.view = 'intro';
 		session.response = undefined;
 		cleared = true;
