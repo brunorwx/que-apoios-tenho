@@ -122,11 +122,11 @@ func (r Porta65Mais) Evaluate(h domain.Household, p domain.Params) domain.Result
 			Text: tr(h, "No 1.º ano o apoio cobre a renda acima de %s do rendimento mensal (cerca de %s), entre %s e %s por mês.", domain.FormatPct(p.Dec(keyP65MEffort)), domain.FormatEUR(rm), domain.FormatEUR(p.Dec(keyP65MMin)), domain.FormatEUR(p.Dec(keyP65MMax))),
 			Ref:  keyP65MEffort,
 		},
-		r.renewalReason(h, rent.Monthly, rm, p),
 		domain.Reason{
 			Code: "not_with_porta65_jovem",
 			Text: tr(h, "Não se acumula com o Porta 65 Jovem; as candidaturas são aprovadas por ordem de entrada até ao limite do orçamento."),
 		},
+		r.renewalReason(h, rent.Monthly, rm, p),
 	)
 	return res
 }
