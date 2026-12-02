@@ -121,6 +121,23 @@ miss ("Quase lá"), e.g. a house price up to 10 % above an IMT exemption limit.
 - Always "likely": the contribution record (12 of the last 14 months) or need
   (non-contributory regime) is not collected.
 
+## Creche Feliz
+
+- Added at the maintainer's request (outside the brief's MVP list). Lei
+  2/2022 and Portaria 198/2022: free creche for children born on or after
+  1/9/2021 in the cooperation network, Segurança Social childminders and
+  private creches in the bolsa de creches aderentes. Not income-tested.
+- The estimate is the value Segurança Social pays the creche per child per
+  month (Portaria 198/2022 art. 5.º), which fully replaces the family's fee:
+  551,50 € in 2026. The 2025-2026 cooperation addendum's Annex I is an image,
+  so the number comes from the Government's announcement of that addendum.
+  What a family actually saves depends on the fee it would otherwise pay. The
+  result says so.
+- Creche is up to age 3 (Portaria 262/2011 art. 3.º). At age 3 the result is 1
+  to 12 months, because the child moves to pre-school unless there is no
+  place. The questionnaire asks per child "attends or will attend creche".
+- Always "likely": a place depends on availability and priorities.
+
 ## Tarifa social de energia
 
 - Uses the average discount (33,8 % electricity, 31,2 % gas) on the user's

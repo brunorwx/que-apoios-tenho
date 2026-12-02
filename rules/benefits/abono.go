@@ -80,7 +80,7 @@ func (r Abono) Evaluate(h domain.Household, p domain.Params) domain.Result {
 		Deadline:  tr(h, "Peça nos 6 meses seguintes ao nascimento (ou ao facto que dá direito) para receber desde o início."),
 		HowToApply: domain.Link{
 			Label: tr(h, "Pedir na Segurança Social Direta (Família > Abono de família)"),
-			URL:   "https://www.seg-social.pt/ptss/pssd/menu/ajuda/guias-praticos",
+			URL:   "https://www.seg-social.pt/ptss/pssd/menu/momento-filhos/momento-durante-crescimento/abono-familia-criancas-jovens",
 		},
 		SourceRefs: []domain.Source{p.Source(keyAbAmounts), p.Source(keyAbFactors), p.Source(keyAbRefIAS), p.Source(keyGIMonthly)},
 	}

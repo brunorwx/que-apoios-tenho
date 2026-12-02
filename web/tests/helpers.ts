@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 /** Fills the questionnaire for a young tenant in Lisboa and opens the results. */
-export async function fillYoungTenant(page: Page, opts: { income?: string } = {}) {
+export async function fillYoungTenant(page: Page, opts: { income?: string; area?: string | RegExp } = {}) {
 	await page.goto('./');
 	await page.getByRole('button', { name: 'Começar' }).click();
 
@@ -24,6 +24,7 @@ export async function fillYoungTenant(page: Page, opts: { income?: string } = {}
 	await page.getByLabel('Renda mensal, €').fill('900');
 	await page.getByLabel('Data do contrato de arrendamento').fill('2021-06-01');
 	await page.getByLabel('Tipologia').selectOption('1');
+	if (opts.area) await page.getByLabel(opts.area).check();
 	await page.getByRole('button', { name: 'Seguinte' }).click();
 	// 7. Energia
 	await page.getByLabel(/potência contratada/).selectOption('3.45');

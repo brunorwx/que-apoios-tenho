@@ -33,7 +33,7 @@ func TestPorta65MaisRenewal(t *testing.T) {
 		{
 			name: "floor, then nothing",
 			h: domain.Household{Year: 2026, Municipality: "Porto", IncomeDrop20: true,
-				Adults: []domain.Person{{ID: "a", AgeOn31Dec: 45, IncomeCatA: decimal.NewFromInt(12000)}, {ID: "b", AgeOn31Dec: 44, IncomeCatA: decimal.NewFromInt(8000)}},
+				Adults:  []domain.Person{{ID: "a", AgeOn31Dec: 45, IncomeCatA: decimal.NewFromInt(12000)}, {ID: "b", AgeOn31Dec: 44, IncomeCatA: decimal.NewFromInt(8000)}},
 				Housing: domain.Housing{Tenure: domain.TenureRenting, Rent: &domain.Rent{Monthly: decimal.NewFromInt(700), Typology: &typ}}},
 			phrase: "50 € por mês do 13.º ao 36.º mês (taxa de esforço 40 %) e sem apoio do 37.º ao 60.º (45 %)",
 		},

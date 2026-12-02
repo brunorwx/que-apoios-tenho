@@ -194,4 +194,14 @@ var messagesEN = map[string]string{
 	"sem apoio":  "no support",
 	"%s por mês": "%s a month",
 	"Se renovar com o mesmo rendimento e renda: %s do 13.º ao 36.º mês (taxa de esforço %s) e %s do 37.º ao 60.º (%s).": "If you renew with the same income and rent: %s in months 13–36 (effort rate %s) and %s in months 37–60 (%s).",
+
+	// Creche Feliz
+	"Creche Feliz (creche gratuita)": "Creche Feliz (free nursery)",
+	"Os pedidos de vaga são feitos só online, no Portal da Segurança Social. Peça cedo: as vagas dependem da disponibilidade e há prioridades.":                                                        "Places are requested online only, on the Segurança Social portal. Apply early: places depend on availability and there are priorities.",
+	"Pesquisar vagas e pedir creche no Portal da Segurança Social (Creche Feliz)":                                                                                                                      "Search for places and apply on the Segurança Social portal (Creche Feliz)",
+	"Só se aplica a crianças até aos %d anos que frequentam (ou vão frequentar) uma creche.":                                                                                                           "Only applies to children up to age %d who attend (or will attend) a nursery.",
+	"Creche gratuita para crianças nascidas a partir de %s: a Segurança Social paga à creche %s por mês por criança, em vez da mensalidade. Inclui alimentação, inscrição e prolongamento de horário.": "Free nursery for children born on or after %s: Social Security pays the nursery %s a month per child instead of the fee. Meals, enrolment and extended hours are included.",
+	"Vale nas creches da rede solidária e pública, nas amas da Segurança Social e nas creches privadas da bolsa de creches aderentes. Não depende do rendimento.":                                      "It applies in non-profit and public nurseries, Social Security childminders and private nurseries that joined the scheme. It does not depend on income.",
+	"A creche é até aos %d anos; depois a criança segue para o pré-escolar (só fica na creche se não tiver colocação), por isso pode faltar menos de um ano.":                                          "Nursery is up to age %d; then the child moves to pre-school (staying only if there is no pre-school place), so less than a year may be left.",
+	"Só conta se a criança nasceu a partir de %s.": "Only counts if the child was born on or after %s.",
 }

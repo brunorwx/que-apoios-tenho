@@ -44,7 +44,7 @@ func (r BonificacaoDeficiencia) Evaluate(h domain.Household, p domain.Params) do
 		Deadline:  tr(h, "Peça nos 6 meses seguintes ao mês em que a deficiência foi reconhecida para receber desde o mês seguinte; depois disso, recebe só a partir do mês a seguir ao pedido."),
 		HowToApply: domain.Link{
 			Label: tr(h, "Pedir na Segurança Social Direta (Família > Desenvolvimento de crianças e jovens > Bonificação por deficiência)"),
-			URL:   "https://www.seg-social.pt/bonificacao-do-abono-de-familia-para-criancas-e-jovens-com-deficiencia",
+			URL:   "https://www.seg-social.pt/ptss/pssd/menu/momento-filhos/momento-criancas-jovens-deficiencia/bonificacao-abono-familia",
 		},
 		SourceRefs: []domain.Source{p.Source(keyBDAmounts), p.Source(keyBDMaxNew), p.Source(keyBDMono)},
 	}

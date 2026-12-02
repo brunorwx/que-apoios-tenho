@@ -132,6 +132,8 @@ type Child struct {
 	// pedagogical or therapeutic support (bonificação por deficiência). This
 	// is a different test from Disability60.
 	DisabilitySupport bool
+	// Creche: the child attends, or will attend, a creche (Creche Feliz).
+	Creche bool
 }
 
 // Tenure is the household's housing situation.

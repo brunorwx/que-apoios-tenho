@@ -1,0 +1,82 @@
+# Golden cases for Creche Feliz, 2026 (Portaria 198/2022; Portaria 262/2011
+# art. 3.º). Value per child: 551,50 € a month paid by Segurança Social to the
+# creche (2025-2026 cooperation addendum) → 551,50 × 12 = 6 618 € a year. Not
+# income-tested; always "likely" (a place depends on availability). Every
+# child aged ≤ 3 in 2026 was born after 1 September 2021.
+rule: creche_feliz
+year: 2026
+cases:
+  - name: child aged 1 in creche
+    household:
+      adults: [{ age_on_31_dec: 32 }, { age_on_31_dec: 33 }]
+      children: [{ age: 1, creche: true }]
+    expect: { status: likely, min: "6618.00", max: "6618.00", reasons: [free_creche, which_creches] }
+
+  - name: baby aged 0
+    household:
+      adults: [{ age_on_31_dec: 29 }]
+      children: [{ age: 0, creche: true }]
+    expect: { status: likely, min: "6618.00", max: "6618.00" }
+
+  - name: aged 2
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 2, creche: true }]
+    expect: { status: likely, min: "6618.00", max: "6618.00" }
+
+  - name: aged 3, last year of creche
+    # 1 to 12 months: 551,50 to 6 618
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 3, creche: true }]
+    expect: { status: likely, min: "551.50", max: "6618.00", reasons: [last_year] }
+
+  - name: aged 4 is past creche age
+    household:
+      adults: [{ age_on_31_dec: 35 }, { age_on_31_dec: 36 }]
+      children: [{ age: 4, creche: true }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_in_creche] }
+
+  - name: not going to creche
+    household:
+      adults: [{ age_on_31_dec: 32 }, { age_on_31_dec: 33 }]
+      children: [{ age: 1 }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_in_creche] }
+
+  - name: aged 3, not in creche
+    household:
+      adults: [{ age_on_31_dec: 32 }, { age_on_31_dec: 33 }]
+      children: [{ age: 3 }]
+    expect: { status: not_eligible, min: "0", max: "0" }
+
+  - name: two children in creche
+    # 6 618 × 2 = 13 236
+    household:
+      adults: [{ age_on_31_dec: 32 }, { age_on_31_dec: 33 }]
+      children: [{ age: 0, creche: true }, { age: 2, creche: true }]
+    expect: { status: likely, min: "13236.00", max: "13236.00" }
+
+  - name: one aged 1 and one aged 3
+    # 6 618 + (551,50 to 6 618) = 7 169,50 to 13 236
+    household:
+      adults: [{ age_on_31_dec: 32 }, { age_on_31_dec: 33 }]
+      children: [{ age: 1, creche: true }, { age: 3, creche: true }]
+    expect: { status: likely, min: "7169.50", max: "13236.00", reasons: [last_year] }
+
+  - name: high income does not matter
+    household:
+      adults: [{ age_on_31_dec: 40, income_cat_a: 150000 }, { age_on_31_dec: 41, income_cat_a: 90000 }]
+      children: [{ age: 1, creche: true }]
+      prior_year_income: 240000
+    expect: { status: likely, min: "6618.00", max: "6618.00" }
+
+  - name: no children
+    household:
+      adults: [{ age_on_31_dec: 30 }]
+    expect: { status: not_eligible, min: "0", max: "0", reasons: [no_child_in_creche] }
+
+  - name: older sibling not in creche is ignored
+    household:
+      adults: [{ age_on_31_dec: 38 }, { age_on_31_dec: 39 }]
+      children: [{ age: 1, creche: true }, { age: 7 }]
+    expect: { status: likely, min: "6618.00", max: "6618.00" }

@@ -115,6 +115,8 @@ type ChildInput struct {
 	// DisabilitySupport: has a disability and needs pedagogical or
 	// therapeutic support (bonificação por deficiência).
 	DisabilitySupport bool `json:"disability_support,omitempty" yaml:"disability_support,omitempty"`
+	// Creche: attends, or will attend, a creche (Creche Feliz).
+	Creche bool `json:"creche,omitempty" yaml:"creche,omitempty"`
 }
 
 // HousingInput describes the home.
@@ -275,7 +277,7 @@ func (in HouseholdInput) ToDomain() domain.Household {
 		})
 	}
 	for _, c := range in.Children {
-		h.Children = append(h.Children, domain.Child{Age: c.Age, Disability60: c.Disability60, DisabilitySupport: c.DisabilitySupport})
+		h.Children = append(h.Children, domain.Child{Age: c.Age, Disability60: c.Disability60, DisabilitySupport: c.DisabilitySupport, Creche: c.Creche})
 	}
 	if p := in.Housing.Purchase; p != nil {
 		h.Housing.Purchase = &domain.Purchase{

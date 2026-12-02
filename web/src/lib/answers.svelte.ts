@@ -21,6 +21,8 @@ export interface ChildAnswers {
 	disability: boolean;
 	/** Has a disability and needs pedagogical or therapy support (bonificação). */
 	support: boolean;
+	/** Attends, or will attend, a creche (Creche Feliz). */
+	creche: boolean;
 }
 
 export interface Answers {
@@ -113,7 +115,7 @@ export function toHousehold(a: Answers) {
 		})),
 		children: a.children
 			.filter((c) => c.age != null)
-			.map((c) => ({ age: c.age as number, disability_60: c.disability || undefined, disability_support: c.support || undefined })),
+			.map((c) => ({ age: c.age as number, disability_60: c.disability || undefined, disability_support: c.support || undefined, creche: c.creche || undefined })),
 		prior_year_income: money(a.priorYearIncome),
 		income_drop_20: a.incomeDrop || undefined,
 		expected_babies: a.expectedBabies || undefined,

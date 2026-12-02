@@ -97,9 +97,12 @@
 					<button type="button" class="link" onclick={() => answers.children.splice(i, 1)}>{t('q.child.remove')}<span class="sr-only"> {t('q.child.removeSr', { n: i + 1 })}</span></button>
 					<label class="check wide"><input type="checkbox" bind:checked={c.disability} /> {t('q.disability')}</label>
 					<label class="check wide"><input type="checkbox" bind:checked={c.support} /> {t('q.disabilitySupport')}</label>
+					{#if c.age == null || c.age <= 3}
+						<label class="check wide"><input type="checkbox" bind:checked={c.creche} /> {t('q.creche')}</label>
+					{/if}
 				</div>
 			{/each}
-			<button type="button" class="secondary add" onclick={() => answers.children.push({ age: null, disability: false, support: false })}><span class="plus" aria-hidden="true">+</span>{t('q.child.add')}</button>
+			<button type="button" class="secondary add" onclick={() => answers.children.push({ age: null, disability: false, support: false, creche: false })}><span class="plus" aria-hidden="true">+</span>{t('q.child.add')}</button>
 		</fieldset>
 		{#if answers.adults.length === 1 && answers.children.length > 0}
 			<label class="check"><input type="checkbox" bind:checked={answers.singleParent} /> {t('q.singleParent')}</label>

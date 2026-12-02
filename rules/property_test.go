@@ -35,7 +35,7 @@ func randomHousehold(r *rand.Rand, year int) domain.Household {
 		})
 	}
 	for range r.IntN(4) {
-		h.Children = append(h.Children, domain.Child{Age: r.IntN(25), DisabilitySupport: r.IntN(5) == 0})
+		h.Children = append(h.Children, domain.Child{Age: r.IntN(25), DisabilitySupport: r.IntN(5) == 0, Creche: r.IntN(3) == 0})
 	}
 	if r.IntN(4) == 0 {
 		h.ExpectedBabies = 1 + r.IntN(3)

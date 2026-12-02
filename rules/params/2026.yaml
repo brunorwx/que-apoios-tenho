@@ -6,6 +6,30 @@
 year: 2026
 
 scalars:
+  creche_feliz.monthly_value:
+    # SOURCE: Portaria 198/2022 art. 5.º — a value per child/month paid by the
+    # ISS to the creche that fully replaces the family contribution, set in the
+    # Compromisso de Cooperação. The 2025-2026 addendum's Annex I table is an
+    # image; the Government's announcement of it gives 551,50 € (from 515,90 €).
+    value: "551.50"
+    unit: EUR/month per child (paid by Segurança Social to the creche)
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    source: "Adenda ao Compromisso de Cooperação 2025-2026, Anexo I; comunicado do Governo de 15/04/2026"
+    source_url: https://portugal.gov.pt/pt/gc25/comunicacao/comunicados/governo-aumenta-comparticipacoes-para-o-setor-social-e-solidario
+    verified_on: 2026-12-02
+    verification: official
+
+  creche_feliz.max_age:
+    value: "3"
+    unit: years (creche is for children up to 3)
+    valid_from: 2011-09-01
+    valid_to: 2026-12-31
+    source: "Portaria n.º 262/2011, art. 3.º"
+    source_url: https://diariodarepublica.pt/dr/detalhe/portaria/262-2011-671660
+    verified_on: 2026-12-02
+    verification: official
+
   ias:
     value: "537.13"
     unit: EUR/month
@@ -885,6 +909,16 @@ steps:
       - { from: 8, to: 10, value: "0.25" }
 
 dates:
+  creche_feliz.born_from:
+    value: 2021-09-01
+    unit: date (children born on or after this day)
+    valid_from: 2022-09-01
+    valid_to: 2026-12-31
+    source: "Portaria n.º 198/2022, art. 2.º n.º 1"
+    source_url: https://diariodarepublica.pt/dr/detalhe/portaria/198-2022-186721643
+    verified_on: 2026-12-02
+    verification: official
+
   apoio_renda.contract_cutoff:
     value: 2023-03-15
     unit: date (contracts signed until this day, inclusive)

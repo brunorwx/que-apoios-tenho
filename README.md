@@ -62,6 +62,7 @@ Official simulators each cover a single agency. **Que apoios tenho?** asks one s
 | Abono de família + Garantia para a Infância | SS | Apply on Segurança Social Direta | DL 176/2003 |
 | Abono pré-natal | SS | Apply from week 13 (or accept the automatic proposal) | DL 176/2003 |
 | Bonificação por deficiência | SS | Apply on Segurança Social Direta | DL 133-B/97 |
+| Creche Feliz (free creche) | SS | Request a place on the Segurança Social portal | Lei 2/2022; Portaria 198/2022 |
 | Tarifa social de energia | DGEG / ERSE | **Automatic** | DL 138-A/2010; DL 101/2011 |
 
 When sources disagree, the order of trust is Diário da República, then the official guide, then anything else. All values are in [`rules/params/2026.yaml`](rules/params/2026.yaml), and modelling choices are in [`docs/modelling.md`](docs/modelling.md).

@@ -54,6 +54,6 @@
 		</nav>
 		<p>{t('footer.independent')}</p>
 		<p>{t('footer.licence')}</p>
-		<p>{t('footer.verified')}: <span data-testid="last-verified">01/12/2026</span>.</p>
+		<p>{t('footer.verified')}: <span data-testid="last-verified">02/12/2026</span>.</p>
 	</div>
 </footer>

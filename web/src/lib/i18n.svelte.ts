@@ -44,7 +44,7 @@ const pt = {
 	'intro.features': 'Porquê usar',
 	'intro.start': 'Começar',
 	'intro.included':
-		'Apoios incluídos: IRS Jovem, isenção de IMT jovem, garantia pública na compra de casa, Porta 65 Jovem, Porta 65+, apoio extraordinário à renda, abono de família, abono pré-natal, bonificação por deficiência e Garantia para a Infância, tarifa social de energia.',
+		'Apoios incluídos: IRS Jovem, isenção de IMT jovem, garantia pública na compra de casa, Porta 65 Jovem, Porta 65+, apoio extraordinário à renda, abono de família, abono pré-natal, bonificação por deficiência e Garantia para a Infância, Creche Feliz, tarifa social de energia.',
 	'page.title': 'Que apoios tenho? — apoios públicos em Portugal',
 	'page.questionnaire': 'Questionário',
 	'page.results': 'Resultados',
@@ -76,6 +76,7 @@ const pt = {
 	'q.child.removeSr': 'criança {n}',
 	'q.child.add': 'Adicionar criança',
 	'q.disability': 'Tem incapacidade igual ou superior a 60 %',
+	'q.creche': 'Frequenta ou vai frequentar creche',
 	'q.disabilitySupport': 'Tem deficiência e precisa de apoio pedagógico ou terapêutico (ex.: terapias)',
 	'q.pregnancy.legend': 'Há uma gravidez no agregado?',
 	'q.pregnancy.0': 'Não',
@@ -236,7 +237,7 @@ const en: Record<Key, string> = {
 	'intro.features': 'Why use it',
 	'intro.start': 'Start',
 	'intro.included':
-		'Supports included: IRS Jovem, young buyers’ IMT exemption, State guarantee for home loans, Porta 65 Jovem, Porta 65+, extraordinary rent support, family allowance (abono), prenatal allowance, disability supplement and Garantia para a Infância, social energy tariff.',
+		'Supports included: IRS Jovem, young buyers’ IMT exemption, State guarantee for home loans, Porta 65 Jovem, Porta 65+, extraordinary rent support, family allowance (abono), prenatal allowance, disability supplement and Garantia para a Infância, Creche Feliz (free nursery), social energy tariff.',
 	'page.title': 'Que apoios tenho? — public supports in Portugal',
 	'page.questionnaire': 'Questionnaire',
 	'page.results': 'Results',
@@ -268,6 +269,7 @@ const en: Record<Key, string> = {
 	'q.child.removeSr': 'child {n}',
 	'q.child.add': 'Add a child',
 	'q.disability': 'Has a disability of 60 % or more',
+	'q.creche': 'Attends or will attend a nursery (creche)',
 	'q.disabilitySupport': 'Has a disability and needs educational or therapy support (e.g. therapy sessions)',
 	'q.pregnancy.legend': 'Is anyone in the household pregnant?',
 	'q.pregnancy.0': 'No',

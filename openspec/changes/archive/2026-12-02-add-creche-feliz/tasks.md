@@ -1,0 +1,5 @@
+- [x] 1.1 Read Portaria 198/2022, Portaria 262/2011 art. 3.º, Lei 2/2022, the SS Creche Feliz page and the 2026 value announcement; add parameters
+- [x] 1.2 Rule with birth-date cut-off and age-3 range; English strings
+- [x] 1.3 Hand-computed goldens; cut-off unit test; property households attend creche
+- [x] 1.4 Questionnaire checkbox; e2e; methodology and README
+- [x] 1.5 Fix the SS "how to apply" links; footer date drift test

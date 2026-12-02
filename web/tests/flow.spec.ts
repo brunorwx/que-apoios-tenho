@@ -94,3 +94,29 @@ test('pregnancy and a child needing therapy show the pré-natal and the bonifica
 	await expect(bonif.getByText('890,28 €')).toBeVisible();
 	await expect(page.getByText(/Valores únicos/)).toBeVisible();
 });
+
+test('a home in a historic area raises Porta 65 Jovem', async ({ page }) => {
+	// Same household as the first Porta 65 golden case: 50 % × 900 € × 12 = 5 400 €;
+	// +20 % → 60 % (6 480 €) to 70 % (7 560 €).
+	await fillYoungTenant(page, { area: /Centro histórico/ });
+	const card = page.getByRole('article', { name: 'Porta 65 Jovem (apoio à renda)' });
+	await expect(card.getByText('6 480 € a 7 560 €')).toBeVisible();
+	await expect(card.getByText(/zona histórica, ARU ou área crítica/)).toBeVisible();
+});
+
+test('a child in creche shows Creche Feliz', async ({ page }) => {
+	await page.goto('./');
+	await page.getByRole('button', { name: 'Começar' }).click();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByRole('button', { name: 'Adicionar criança' }).click();
+	await page.getByLabel('Idade da criança 1 (anos)').fill('1');
+	await page.getByLabel('Frequenta ou vai frequentar creche').check();
+	await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByLabel(/Idade a 31 de dezembro/).fill('34');
+	// rendimentos → habitação → energia → prestações → rever
+	for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Seguinte' }).click();
+	await page.getByRole('button', { name: 'Ver resultados' }).click();
+	// 551,50 € × 12
+	const card = page.getByRole('article', { name: 'Creche Feliz (creche gratuita)' });
+	await expect(card.getByText('6 618 €', { exact: true })).toBeVisible();
+});

@@ -46,7 +46,7 @@ func (r AbonoPreNatal) Evaluate(h domain.Household, p domain.Params) domain.Resu
 		Deadline:  tr(h, "Pode pedir a partir da %d.ª semana de gravidez. Se não pedir durante a gravidez, ainda pode pedir até 6 meses depois do nascimento, junto com o abono da criança.", p.Int(keyPNMinWeek)),
 		HowToApply: domain.Link{
 			Label: tr(h, "Pedir na Segurança Social Direta (Família > Gravidez > Abono de Família Pré-Natal)"),
-			URL:   "https://www.seg-social.pt/abono-de-familia-pre-natal2",
+			URL:   "https://www.seg-social.pt/ptss/pssd/menu/momento-filhos/momento-durante-gravidez/abono-pre-natal",
 		},
 		SourceRefs: []domain.Source{p.Source(keyPNAmounts), p.Source(keyAbFactors), p.Source(keyAbRefIAS), p.Source(keyPNMinMonth)},
 	}

@@ -14,7 +14,7 @@ func All() []domain.Rule {
 	return []domain.Rule{
 		benefits.ApoioRenda{},
 		benefits.TarifaSocial{},
-		benefits.Abono{}, benefits.AbonoPreNatal{}, benefits.BonificacaoDeficiencia{},
+		benefits.Abono{}, benefits.AbonoPreNatal{}, benefits.BonificacaoDeficiencia{}, benefits.CrecheFeliz{},
 		benefits.Porta65Jovem{},
 		benefits.Porta65Mais{},
 		benefits.IRSJovem{},
